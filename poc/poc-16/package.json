@@ -1,0 +1,31 @@
+{
+  "name": "dsh-rpa-poc16",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PROTOTYPE — POC-16: bundle/Host-Client/native/execution-unit experiment, not production",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "index.mjs",
+    "cordis.patch.yml",
+    "lib",
+    "scripts"
+  ],
+  "scripts": {
+    "probe:native": "node probe/native-probe.mjs",
+    "test:core": "node --test lib/core.test.mjs",
+    "check:deps": "node scripts/check-deps.mjs"
+  },
+  "dependencies": {
+    "uiohook-napi": "1.5.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

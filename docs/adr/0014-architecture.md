@@ -53,6 +53,17 @@ src/
 21. `vendor/` 按 ADR-0002 管理复用的 pilot 源码，保留许可证、来源版本、PATCHES；**生产代码不得依赖本机已安装的 pilot**。
 22. POC 代码与生产代码分离：`docs/poc/` 存验收标准与结果，`poc/` 存实验代码；POC 通过 ≠ 实验代码可直接生产。
 
+## 验证状态（2026-12-12，POC-16）
+
+实测记录（详见 `docs/poc/POC-16-result.md`，证据 `poc/poc-16/evidence/`）：
+
+- **第 1 条（单包单 Bundle）**：`package.json` 只放 `dsh.bundle.patch: ./cordis.patch.yml`，包装入独立 profile 后 `dsh --dump-config` 出现 `# == dsh-rpa-poc16` 且 `apply()` 执行、host 条目生效。**client 条目未验证**（工作区无 client 构建链，且不得改真实 desktop profile）→ 留 W1 用正式 client 工程验证。
+- **第 11–13 条（ExecutionUnit）**：Worker Thread 与 Child Process 均达标——IPC 往返 p95 Worker 0ms / Child 1ms（200 次，<20ms 线）；`terminate()` 6ms、`SIGKILL` 9–11ms；子进程崩溃 exit 1 且父进程存活；杀死后可重新拉起。按第 12 条既有理由，**MVP 采用 Child Process**。
+- **第 14 条（录制位置）**：`uiohook-napi@1.5.5` 在 Electron 主进程（ABI 149）7ms、Electron-as-Node 6–7ms、真实 DSH Host（Node 26，ABI 147）13ms 加载成功——主进程加载**可行**；但主进程常驻录制的 CPU/事件吞吐与 UI 竞争未测，W1 需基线测量后再定。
+- **第 15 条（停止信号）**：同步自旋循环中置位停止标志后 0ms 观测到退出（spin 134ms），证明非协作自旋可被覆盖；强杀路径 9–11ms 兜底。
+- **第 17–18 条（HUD）**：独立 BrowserWindow 实测 `alwaysOnTop(screen-saver)`、`focusable:false`、`skipTaskbar`、150% 缩放下 bounds 与 setPosition 1px 一致；`sandbox+contextIsolation+nodeIntegration:false` 下渲染层 `require`/`process` 均不可见、`require('fs')` 抛 ReferenceError。
+- **第 20 条（生命周期）**：Hook `start/stop` 成对可用、6s 窗口 stop 6ms；Worker/Child/IPC 监听随进程退出释放；插件卸载路径未测（需真实 Host 卸载事件）。
+
 ## 后果
 
 - `core` 的「零 Electron」约束意味着 Host 要把 Electron 能力（托盘、窗口、快捷键注册）挡在适配层，core 只认接口。

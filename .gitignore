@@ -1,0 +1,13 @@
+# dependencies and downloaded binaries (never commit)
+node_modules/
+poc/**/node_modules/
+poc/**/*.tgz
+poc/**/*.zip
+*.log
+
+# harness scratch output from desktop/pilot runs
+.dsh-pilot/
+
+# POC evidence: keep summaries and JSON assertions; drop bulky artifacts
+poc/**/evidence/**/screenshots/
+poc/**/evidence/**/*.png

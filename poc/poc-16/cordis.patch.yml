@@ -1,0 +1,7 @@
+# PROTOTYPE — POC-16 bundle patch (single package, host entry only for this run).
+# Client entry is intentionally absent in this run; see docs/poc/POC-16-result.md.
+- insert:
+    - id: dsh-rpa-poc16
+      name: 'dsh-rpa-poc16'
+      config:
+        heartbeatFile: 'C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc16-heartbeat.json'

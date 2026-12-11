@@ -1,0 +1,283 @@
+{
+  "at": "2026-12-11T23:31:30.144Z",
+  "node": "v24.21.0",
+  "execPath": "C:\\Users\\leo\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\node\\bin\\node.exe",
+  "versions": {
+    "node": "24.21.0",
+    "acorn": "8.18.0",
+    "ada": "4.0.0",
+    "amaro": "1.1.11",
+    "ares": "1.34.8",
+    "brotli": "1.2.0",
+    "cldr": "48.0",
+    "icu": "78.3",
+    "llhttp": "9.4.3",
+    "merve": "1.2.2",
+    "modules": "137",
+    "napi": "10",
+    "nbytes": "0.1.4",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.70.0",
+    "nghttp3": "",
+    "ngtcp2": "",
+    "openssl": "3.5.8",
+    "simdjson": "4.6.7",
+    "simdutf": "6.4.0",
+    "sqlite": "3.53.4",
+    "tz": "2026c",
+    "undici": "7.29.1",
+    "unicode": "17.0",
+    "uv": "1.52.1",
+    "uvwasi": "0.0.23",
+    "v8": "13.6.233.17-node.53",
+    "zlib": "1.3.2.1-motley-8002e91",
+    "zstd": "1.5.7"
+  },
+  "pass": 17,
+  "fail": 0,
+  "results": [
+    {
+      "id": "4",
+      "name": "validateWorkflowName trims, allows reserved (uuid identity), rejects empty/illegal/trailing/long",
+      "pass": true,
+      "detail": {
+        "good": {
+          "ok": true,
+          "name": "下订单"
+        },
+        "reserved": {
+          "ok": true,
+          "name": "CON"
+        },
+        "verdicts": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "name": "workflowFilePath refuses non-uuid identity",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "id": "4",
+      "name": "resolveWorkflowsDir default + override precedence",
+      "pass": true,
+      "detail": {
+        "r1": "C:\\Users\\leo\\Documents\\DSH RPA Workflows",
+        "r2": "D:\\wf 中文"
+      }
+    },
+    {
+      "id": "4",
+      "name": "windowTitleMatches exact-substring, empty target fails",
+      "pass": true,
+      "detail": {
+        "tm": [
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "name": "schema v1 ok / v2 too-new / events type / target conflict",
+      "pass": true,
+      "detail": {
+        "tooNew": {
+          "ok": false,
+          "code": "schema-too-new",
+          "schemaVersion": 2,
+          "supported": 1
+        },
+        "malformed": {
+          "ok": false,
+          "code": "schema-invalid",
+          "problems": [
+            "events"
+          ]
+        },
+        "conflict": {
+          "ok": false,
+          "code": "schema-invalid",
+          "problems": [
+            "target.conflict"
+          ]
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "status machine allows only declared edges",
+      "pass": true,
+      "detail": {
+        "edges": [
+          true,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "name": "dependency lint: zero violations in lib + positive control caught",
+      "pass": true,
+      "detail": {
+        "clean": [],
+        "caught": [
+          {
+            "file": "violation.mjs",
+            "spec": "express"
+          }
+        ]
+      }
+    },
+    {
+      "id": "8",
+      "name": "worker: native loads, hook starts/stops, restart after terminate",
+      "pass": true,
+      "detail": {
+        "native": {
+          "ok": true,
+          "requireMs": 7,
+          "resolved": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi\\dist\\index.js",
+          "napi": "10",
+          "modules": "137",
+          "node": "24.21.0"
+        },
+        "termMs": 6,
+        "counts": {
+          "keydown": 0,
+          "keyup": 0,
+          "mousemove": 0,
+          "mousedown": 0,
+          "mouseup": 0,
+          "wheel": 0
+        }
+      }
+    },
+    {
+      "id": "9",
+      "name": "worker IPC round-trip p95 (<20ms)",
+      "pass": true,
+      "detail": {
+        "n": 200,
+        "p50": 0,
+        "p95": 0,
+        "max": 1
+      }
+    },
+    {
+      "id": "8",
+      "name": "child: native loads, hook starts/stops, restart after kill",
+      "pass": true,
+      "detail": {
+        "native": {
+          "ok": true,
+          "requireMs": 8,
+          "resolved": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi\\dist\\index.js",
+          "napi": "10",
+          "modules": "137",
+          "node": "24.21.0"
+        },
+        "ex": {
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 9
+        },
+        "counts": {
+          "keydown": 0,
+          "keyup": 0,
+          "mousemove": 0,
+          "mousedown": 0,
+          "mouseup": 0,
+          "wheel": 0
+        }
+      }
+    },
+    {
+      "id": "9",
+      "name": "child IPC round-trip p95 (<20ms)",
+      "pass": true,
+      "detail": {
+        "n": 200,
+        "p50": 0,
+        "p95": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "11",
+      "name": "forced kill of own experiment child returns promptly",
+      "pass": true,
+      "detail": {
+        "code": null,
+        "signal": "SIGKILL",
+        "ms": 9
+      }
+    },
+    {
+      "id": "8",
+      "name": "child crash is isolated (parent alive, non-zero exit)",
+      "pass": true,
+      "detail": {
+        "code": 1,
+        "signal": null
+      }
+    },
+    {
+      "id": "10",
+      "name": "stop flag observed by spinning loop <=100ms",
+      "pass": true,
+      "detail": {
+        "observedMs": 0,
+        "spinMs": 134
+      }
+    },
+    {
+      "id": "11",
+      "name": "killed child stops heartbeating and is gone",
+      "pass": true,
+      "detail": {
+        "pid": 359100,
+        "before": 6,
+        "after": 6,
+        "killed": {
+          "code": null,
+          "signal": "SIGKILL",
+          "ms": 11
+        }
+      }
+    },
+    {
+      "id": "12",
+      "name": "cleanup removes own tmp + empty orphans, keeps valid files",
+      "pass": true,
+      "detail": {
+        "removed": 3,
+        "left": [
+          "valid.json"
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "name": "installed package resolves its native dep and ep files (PARTIAL: no asar)",
+      "pass": true,
+      "detail": {
+        "installed": true,
+        "nativeFromPkg": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi\\dist\\index.js",
+        "tgz": 1255
+      }
+    }
+  ]
+}
