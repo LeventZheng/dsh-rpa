@@ -1,0 +1,191 @@
+{
+  "poc": "POC-02",
+  "ranAt": "2026-12-11T23:19:19.892Z",
+  "baseDir": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc02-2026-12-11T23-19-10-971Z-TivPTg",
+  "env": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "arch": "x64",
+    "node": "v24.21.0",
+    "execPath": "C:\\Users\\leo\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\node\\bin\\node.exe",
+    "longPaths": "0",
+    "documents": "C:\\Users\\leo\\Documents",
+    "userProfileName": "leo",
+    "temp": "C:\\Users\\leo\\AppData\\Local\\Temp",
+    "baseDir": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc02-2026-12-11T23-19-10-971Z-TivPTg"
+  },
+  "results": [
+    {
+      "id": "T0",
+      "title": "environment evidence",
+      "status": "INFO",
+      "detail": "node v24.21.0, win 10.0.26200, longPaths=0"
+    },
+    {
+      "id": "T1",
+      "title": "path resolution",
+      "status": "PASS",
+      "detail": "6 checks; unicode dir C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc02-2026-12-11T23-19-10-971Z-TivPTg\\录制 测试-中文",
+      "checks": [
+        [
+          "knownFolder shape",
+          true
+        ],
+        [
+          "unicode+space roundtrip",
+          true
+        ],
+        [
+          "file inside requested dir",
+          true
+        ],
+        [
+          "workflowsDir override honored",
+          true
+        ],
+        [
+          "write into override dir",
+          true
+        ],
+        [
+          "default dir derives from Documents",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "T1b",
+      "title": "Chinese Windows username",
+      "status": "NOT TESTED",
+      "detail": "本机 USERNAME=leo 为 ASCII，无法在本机验证中文用户名；已用非 ASCII 目录名（T1）作为替代证据，不能视为中文用户名场景通过。"
+    },
+    {
+      "id": "T2",
+      "title": "read-only handling",
+      "status": "PASS",
+      "detail": "write error code=EPERM; residue=[]; resolved stays at configured dir (source=config, same=true)",
+      "errorCode": "EPERM",
+      "residue": [],
+      "noSilentSwitch": true
+    },
+    {
+      "id": "T2b",
+      "title": "read-only restore",
+      "status": "PASS",
+      "detail": "write works again=true"
+    },
+    {
+      "id": "T2c",
+      "title": "degrade-to-other-dir display",
+      "status": "PARTIAL",
+      "detail": "解析器返回 {dir, source} 且写入失败时原样抛出错误（含尝试目录），未静默切换；「显示实际目录/用户选择降级目录」属 Dashboard UI 层，本纯 Node POC 不覆盖。"
+    },
+    {
+      "id": "T3",
+      "title": "ENOSPC injection",
+      "status": "PASS",
+      "detail": "error=ENOSPC; kept 2/10 JSONL lines, allParse=true, tempLeftOver=0, postSaveCode=ENOSPC",
+      "injected": true,
+      "keptLines": 2,
+      "total": 10
+    },
+    {
+      "id": "T3b",
+      "title": "real disk full",
+      "status": "BLOCKED",
+      "detail": "真实 ENOSPC 未制造：需独立卷/VHD 或管理员创建小卷（本轮授权禁止改真实环境），按验收要求单独记录，模拟通过不等同真实通过。"
+    },
+    {
+      "id": "T3c",
+      "title": "interrupted draft recovery",
+      "status": "PASS",
+      "detail": "recovered=true, status=interrupted, errorCode=ENOSPC"
+    },
+    {
+      "id": "T4",
+      "title": "schema compatibility",
+      "status": "PASS",
+      "detail": "codes: new=schema-too-new, old=schema-unsupported, cur=ok, corrupt=corrupt",
+      "assumptions": {
+        "newer rejected with code": true,
+        "older reported unsupported": true,
+        "current loads": true,
+        "corrupt detected": true,
+        "high-version file untouched": true,
+        "low-version file untouched": true
+      }
+    },
+    {
+      "id": "T6",
+      "title": "illegal & reserved names",
+      "status": "PASS",
+      "detail": "10 names, display names preserved, maxPath=169",
+      "files": [
+        {
+          "name": "CON",
+          "file": "wf-CON.json",
+          "pathLength": 95
+        },
+        {
+          "name": "PRN",
+          "file": "wf-PRN.json",
+          "pathLength": 95
+        },
+        {
+          "name": "aux",
+          "file": "wf-aux.json",
+          "pathLength": 95
+        },
+        {
+          "name": "NUL",
+          "file": "wf-NUL.json",
+          "pathLength": 95
+        },
+        {
+          "name": "COM1",
+          "file": "wf-COM1.json",
+          "pathLength": 96
+        },
+        {
+          "name": "LPT1",
+          "file": "wf-LPT1.json",
+          "pathLength": 96
+        },
+        {
+          "name": "a<b>c:d\"e/f\\g|h?i*j",
+          "file": "a_b_c_d_e_f_g_h_i_j.json",
+          "pathLength": 108
+        },
+        {
+          "name": "trailing space ",
+          "file": "trailing space.json",
+          "pathLength": 103
+        },
+        {
+          "name": "trailing dot.",
+          "file": "trailing dot.json",
+          "pathLength": 101
+        },
+        {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "file": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.json",
+          "pathLength": 169
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "title": "cross-process concurrency",
+      "status": "PASS",
+      "detail": "20 rounds x 6 processes: counts/parse/unique ids/payloads/no-overwrite/temp-clean all OK; distinct ids=120",
+      "rounds": 20,
+      "failures": []
+    }
+  ],
+  "counts": {
+    "PASS": 8,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "INFO": 1
+  }
+}
