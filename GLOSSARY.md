@@ -134,6 +134,18 @@ _Avoid_: 时间戳、绝对时间
 窗口切换事件里携带的校验依据：进程、可执行路径、类名、矩形、标题等多个字段，不单靠标题或 HWND。
 _Avoid_: 窗口信息、截图
 
+**Preflight Check（基础安全校验）**:
+每次回放必做的四项检查：目标窗口、屏幕布局、注入权限、工作流数据有效性。与「用户授权」相互独立，strict 只能加严不能跳过。
+_Avoid_: 前置条件、检查清单
+
+**Replay Authorization（回放授权）**:
+回放的授权来源：UI 点按钮（视为授权）或 Agent 调用（须用户确认）。授权之后仍要过 Preflight。
+_Avoid_: 确认框、许可
+
+**Replay Result（回放结果）**:
+四态：`completed`（预定事件已回放）/ `cancelled`（用户或系统中止）/ `failed`（注入失败或异常）/ `rejected`（前置校验未通过）。`completed` 不代表业务目标达成。
+_Avoid_: 成功、失败
+
 ### 代码来源
 
 **Standalone（独立插件）**:
