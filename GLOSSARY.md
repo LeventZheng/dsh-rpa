@@ -216,6 +216,32 @@ _Avoid_: 守护进程、监工
 任务结束路径的集合，不是单个状态；资源清理与任务锁释放完成后 Runtime State 回到 idle。
 _Avoid_: 结束状态、完成态
 
+### 采集栈
+
+**Capture Adapter（采集适配器）**:
+隔离 `uiohook-napi` 的边界层；上游原始事件类型只在这里出现，绝不外泄为持久化协议或业务接口。
+_Avoid_: hook 层、底层
+
+**Normalizer（标准化层）**:
+把原始输入变成自身协议事件的组合体（键盘标准化、坐标映射、控制事件过滤、敏感过滤、IME 文本采集），不是单一类。
+_Avoid_: 大 Normalizer、转换器
+
+**KeyboardNormalizer（键盘标准化）**:
+把物理键事件转成字符/键语义；转换失败保留原始 `scanCode/vk/flags`，不猜字符、不丢键。
+_Avoid_: 字符转换器
+
+**Coordinate Mapper（坐标映射）**:
+采集与回放**共用**的坐标系转换（像素 ↔ DIPs ↔ 虚拟桌面 ↔ SendInput 归一化）。
+_Avoid_: 坐标工具、clicker
+
+**IME Text（IME 文本）**:
+输入法**已提交**的文本，作为文本事件进入事件流；与物理按键事件并存，不互相替代。
+_Avoid_: 输入字符、中文键
+
+**Physical Event（物理事件）**:
+带扫描码/虚拟键码/标志位的真实按键事件；即使字符转换失败也必须保留。
+_Avoid_: 原始事件（易与上游 hook 事件混淆）
+
 ### 代码来源
 
 **Standalone（独立插件）**:
