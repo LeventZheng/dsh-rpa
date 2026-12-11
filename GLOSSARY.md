@@ -152,12 +152,12 @@ _Avoid_: 成功、失败
 事件流里表示「一段已提交文本」的事件（通常来自 IME 或粘贴）；回放走文本注入而非逐键重放。
 _Avoid_: 粘贴事件、字符串事件
 
-**Manual Input Placeholder（人工输入占位事件）**:
-事件流里表示「此处需要人输入或操作」的事件（密码框、隐私暂停）；回放到此必暂停等待人工确认。
-_Avoid_: 暂停点、坑
+**Manual Input Event（人工输入事件）**:
+事件流里表示「此处需要人输入或确认」的事件，用 `reason` 区分场景（`password` 密码输入、`privacy-pause` 隐私暂停、`unreliable-text` 文本无法可靠回放等）；所有场景共用同一套暂停、提示、确认与恢复机制，确认前持锁并重新校验目标窗口。
+_Avoid_: 密码占位、人工操作占位、确认弹窗
 
 **Privacy Pause（隐私暂停）**:
-录制中由用户主动触发的「停止采集」区间；恢复后生成人工操作占位事件。
+录制中由用户主动触发的「停止采集」区间；恢复后生成 `reason=privacy-pause` 的 Manual Input Event。
 _Avoid_: 暂停录制、屏蔽
 
 **Clipboard Guard（剪贴板保护）**:
