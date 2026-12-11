@@ -178,6 +178,20 @@ _Avoid_: 浮窗、小工具
 只过滤「插件自身控制面」上的操作（胶囊、托盘菜单、Dock 控制按钮），不排除整个 DSH 应用的输入。
 _Avoid_: 屏蔽 DSH、全局排除
 
+### 任务
+
+**Task ID（任务 ID）**:
+标识一次录制或回放任务；与 Workflow ID（资产）分离。`rpa_abort` 等工具按它定位，过期/伪造的 taskId 不得影响当前任务。
+_Avoid_: 任务号、runId
+
+**Async Task（异步任务）**:
+工具只负责受理并返回 `taskId` 与当前状态，任务由 Host Service 在后台推进；Agent 会话结束不中止已授权任务。
+_Avoid_: 后台线程、后台进程
+
+**Authorization Binding（授权绑定）**:
+一次授权只对「这个 taskId + 这份工作流内容」有效；工作流在确认后变化则授权失效，须重新获取。
+_Avoid_: 复用授权、记住确认
+
 ### 代码来源
 
 **Standalone（独立插件）**:
