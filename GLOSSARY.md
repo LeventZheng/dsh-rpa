@@ -98,6 +98,24 @@ _Avoid_: 核心模块、引擎层
 录制只能由用户显式触发并伴随可见状态指示；Agent 调用录制工具须先获得用户确认，不得静默后台录制。
 _Avoid_: 权限、授权弹窗
 
+### 存储与标识
+
+**Workflow ID（工作流 ID）**:
+创建时生成、永不变的 UUID；重命名、移动目录、改文件都不改变它。Agent 与工具只用它引用工作流。
+_Avoid_: 文件名、路径、序号
+
+**Workflow Name（工作流名称）**:
+给人看的显示名，可重命名；与 ID 无关。同名保存自动追加 `-2`、`-3`。
+_Avoid_: 标题
+
+**Storage Root（存储根）**:
+工作流目录，默认取系统 Documents 下的 `dsh-rpa/workflows`，可由 `workflowsDir` 覆盖。
+_Avoid_: 数据目录、库
+
+**Plugin Config（插件配置）**:
+由 DSH 配置机制管理的设置（快捷键、`strictMode`、`workflowsDir`）；与工作流数据分离，不随工作流文件走。
+_Avoid_: 设置文件、profile 配置
+
 ### 代码来源
 
 **Standalone（独立插件）**:
