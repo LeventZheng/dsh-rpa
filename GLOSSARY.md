@@ -192,6 +192,30 @@ _Avoid_: 后台线程、后台进程
 一次授权只对「这个 taskId + 这份工作流内容」有效；工作流在确认后变化则授权失效，须重新获取。
 _Avoid_: 复用授权、记住确认
 
+**Runtime State（运行时状态）**:
+插件/Host 当前在干什么，单实例唯一，由 Host Service 的状态机管理（idle / pending-confirmation / recording / replaying / …）。
+_Avoid_: 任务状态、插件状态码
+
+**Task Result（任务结果）**:
+一次录制/回放任务怎么结束的：completed / cancelled / failed / rejected / interrupted。
+_Avoid_: 任务状态（与 Runtime State 混淆）
+
+**Workflow Status（工作流状态）**:
+落盘在工作流文件里的资产性质：draft / saved / interrupted-draft。
+_Avoid_: 草稿状态、文件状态
+
+**Interrupted Draft（中断草稿）**:
+进程崩溃或强杀后从临时 JSONL 恢复出的草稿；永久保留、不自动续录、不可直接回放，完整性校验通过后才能保存为正式工作流。
+_Avoid_: 崩溃草稿、残稿
+
+**Watchdog（看门狗）**:
+独立于回放主流程的监控组件，负责在回放崩溃时释放已注入的键鼠状态；它是「不盲目释放用户真实按键」的兜底手段，不是任务调度器。
+_Avoid_: 守护进程、监工
+
+**Terminal（终止态）**:
+任务结束路径的集合，不是单个状态；资源清理与任务锁释放完成后 Runtime State 回到 idle。
+_Avoid_: 结束状态、完成态
+
 ### 代码来源
 
 **Standalone（独立插件）**:
