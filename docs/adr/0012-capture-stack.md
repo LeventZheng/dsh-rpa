@@ -81,4 +81,6 @@ uiohook 原始事件
 
 ### 补充（2026-12-12）：负坐标与归一化取整
 
-副屏置于主屏左侧（虚拟桌面原点 (-1920,-52)）时：`SendInput` 的 `MOUSEEVENTF_ABSOLUTE|VIRTUALDESK` 以虚拟桌面原点归一化，负坐标可精确摆放；uiohook 原样上报负值。极端边界点存在 **≤1px 取整误差**（1/65535 归一化），验收口径为"不超过 1px"而非"恒为 0"。多显示器错位造成的**显示空洞**坐标会被 OS 钳位，且 uiohook 与 `GetPhysicalCursorPos` 会不一致，回放前必须把坐标映射进某台显示器 rect。
+副屏置于主屏左侧（虚拟桌面原点 (-1920,-52)）时：`SendInput` 的 `MOUSEEVENTF_ABSOLUTE|VIRTUALDESK` 以虚拟桌面原点归一化，负坐标可精确摆放；uiohook 原样上报负值。极端边界点存在 **≤1px 取整误差**（1/65535 归一化），验收口径为"不超过 1px"而非"恒为 0"。多显示器错位造成的**显示空洞**坐标会被 OS 钳位，且 uiohook 与 `GetPhysicalCursorPos` 会不一致；**回放前必须检测并拒绝**这类目标（错误码 `target-outside-displays`），**不得静默钳位**到其他显示器。
+
+**DIP 换算口径**：只能按**每台显示器各自的原点与缩放**换算（`dip = (phys - mon.physOrigin) / mon.scale + mon.dipOrigin`），原点取自 `EnumDisplayMonitors` 的 `rcMonitor` 与 Electron `screen.getAllDisplays().bounds` 的逐屏对应；全局统一比例在混合 DPI 下已证错误。

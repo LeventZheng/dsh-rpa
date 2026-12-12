@@ -1,124 +1,139 @@
 # 技术验证状态报告（W0–W8 / 13 个 POC）
 
-- 生成时间：2026-12-12（Asia/Shanghai）
+- 版本：v2（2026-12-12，评审后修订）
 - 依据：`docs/poc/POC-PLAN.md`、13 个 POC 计划/结果文档、`poc/` 实验代码与 `evidence/`、`git log`
-- 目的：回答「W0–W8 实际完成到哪一步、哪些 POC 已完成、哪些未开始、遗留什么风险」，供评审决定下一步
+- 修订点：FAIL 统计口径、POC-08 波次归属、libuiohook 许可证分层、POC-13 布局覆盖澄清、keycode↔扫描码映射边界、DIP 换算按每屏原点、显示空洞目标拒绝、POC-16 结论与原始文档对齐
 
 ## 0 结论摘要
 
-1. **技术验证未完成**：13 个 POC 中只有 **5 个**有实验代码与结果（02/09/13/14/16），其中 **3 个已收口**（02/09/16）、**2 个只完成 A 阶段并冻结**（13/14，B/C 阶段待人工配合）。
-2. **W3–W8 的 8 个 POC（03/05/06/08/10/11/12/15）只有验证清单文档**，没有实验代码、没有 `evidence/`、没有 result 文档 → 状态 **NOT STARTED**。
-3. 因此**不满足**「全部 POC 已完成 → 提交最终总结 → to-spec」的条件；下一步应按 `POC-PLAN` 继续 W3 起的验证，而不是进入正式编码或规格拆分。
-4. 已完成 5 个 POC 共 **53 个验收项**：PASS 33 / PARTIAL 9 / BLOCKED 2 / NOT TESTED 9 / **FAIL 0**。FAIL 为 0 不等于技术风险清零——BLOCKED/NOT TESTED 的 11 项全部集中在「需要真实物理会话、需要系统设置变更、需要发布环境」三类。
-5. 实施方案草案（`docs/w2/implementation-plan.md`）只作为后续规划草案：里程碑已按评审意见改名为 **M0–M7**，与 POC 波次 W0–W8 区分，**不作为编码授权**。
+1. **技术验证未完成**：13 个 POC 中只有 **5 个**有实验代码与结果（02/09/13/14/16）：3 个已收口（02/09/16）、2 个只完成 A 阶段并冻结（13/14）。W3–W8 的 8 个 POC（03/05/06/08/10/11/12/15）只有验证清单，**NOT STARTED**。
+2. **不满足 to-spec 条件**（13 个 POC 未全部完成）。下一步按 `POC-PLAN` 继续 W3 起的验证；W3（POC-03）已获准进入**方案设计**阶段（`docs/poc/POC-03-plan.md`）。
+3. **统计口径（修正）**：主验收项 53 个（5 个 POC 的方案项）——PASS 33 / PARTIAL 9 / BLOCKED 2 / NOT TESTED 9；**另有独立 FAIL 1 项：POC-09「键盘高频注入（>3.2 ev/s）本机不可达」（§7）**。该 FAIL 不属于 POC-09 的 7 个主验收项，而是独立的「注入侧」结论，**不得**在总览中合并为「PASS」或省略；另计 6 个 POC-09 子项 NOT TESTED（见 §3.2）。
+4. **FAIL 不因 Plan B 消失**：键盘高频注入的 FAIL 保留；POC-15 的 Plan B（koffi/C#/addon 同序列对比）只解决「调用方式是否影响耗时」，不改变「本机当前环境不可达」的事实，也不改变时间轴语义（不允许静默降速）。
+5. 实施方案 `docs/w2/implementation-plan.md` 保留为规划草案（M0–M7），**不是编码授权**。
 
 ## 1 波次状态
 
 | 波次 | POC | 状态 | 说明 |
 | --- | --- | --- | --- |
-| W0 | POC-02、POC-16 | **已收口** | 02：存储路径/权限/原子写/schema；16：Bundle 装配与执行单元 |
-| W1 | POC-09 | **已收口** | 采集吞吐/内存/体积/时钟/回灌；含 10/30 分钟长跑与 1000 次 IPC 补测 |
-| W2 | POC-13、POC-14 | **A 阶段冻结** | 13：9 PASS / 1 NOT TESTED；14：9 PASS / 3 NOT TESTED；B/C 阶段待人工 |
-| W3 | POC-03 | NOT STARTED | 中文输入保真度与敏感信息（ADR-0008） |
-| W4 | POC-12 | NOT STARTED | 崩溃恢复、临时文件、键鼠安全释放（ADR-0011） |
-| W5 | POC-10 | NOT STARTED | 回放授权与基础安全校验（ADR-0007） |
-| W6 | POC-15 | NOT STARTED | 回放引擎时间精度、注入状态、安全释放（ADR-0013） |
-| W7 | POC-11 | NOT STARTED | Agent 工具机制、异步任务、授权隔离（ADR-0010） |
-| W8 | POC-06 → POC-05 | NOT STARTED | UI 控制面（ADR-0009）→ 插件共存（ADR-0003） |
+| W0 | POC-02、POC-16 | 已收口（有遗留） | 02 存储；16 Bundle/执行单元/IPC/HUD（内建部分 PARTIAL/BLOCKED） |
+| W1 | POC-09 | 已收口（含 1 项独立 FAIL） | 采集、长稳、Phase B；键盘高频注入 FAIL |
+| W2 | POC-13、POC-14 | A 阶段冻结 | 13：9 PASS / 1 NOT TESTED；14：9 PASS / 3 NOT TESTED；B/C 与人工项待补 |
+| W3 | POC-03 | **方案设计（本轮）** | 中文 IME 文本与敏感信息；实验未开始 |
+| W4 | POC-12（+ POC-08 草稿恢复） | NOT STARTED | 崩溃恢复、安全释放；吸收 POC-08 草稿恢复子项 |
+| W5 | POC-10（+ POC-08 热键/过滤） | NOT STARTED | 回放授权与安全校验；吸收 POC-08 全局热键与控制事件过滤 |
+| W6 | POC-15（+ POC-08 紧急停止） | NOT STARTED | 回放引擎；吸收 POC-08 紧急停止响应 |
+| W7 | POC-11 | NOT STARTED | Agent 工具、异步任务、授权隔离 |
+| W8 | POC-06 → POC-05（+ POC-08 UI 触发一致性） | NOT STARTED | UI 控制面 → 插件共存；吸收 POC-08 UI 触发一致性 |
 
 ## 2 逐 POC 明细
 
-| POC | 主题 | 计划文档 | 结果文档 | 实验代码/证据 | 最后 commit | 计数（PASS/PARTIAL/BLOCKED/NOT TESTED） |
+| POC | 主题 | 计划文档 | 结果文档 | 实验代码/证据 | 最后 commit | 计数（PASS/PARTIAL/BLOCKED/NOT TESTED + 独立 FAIL） |
 | --- | --- | --- | --- | --- | --- | --- |
-| 02 | 存储路径、权限、原子写入、schema | `POC-02-storage-path-and-schema.md` | ✅ `POC-02-result.md` | `poc/poc-02/`（4 文件，`evidence/`） | `cdcee59` | 8 / 1 / 1 / 1 |
-| 09 | 事件采集性能与体积 | `POC-09-plan.md` | ✅ `POC-09-result.md` | `poc/poc-09/`（79 文件，含 `evidence/`） | `ce24619` | 3 / 2 / 0 / 2 |
-| 13 | 键盘规范化（键码/配对/字符） | `POC-13-plan.md` | ✅ `POC-13-result.md` | `poc/poc-13/`（31 文件） | `6dfdb6a` | 9 / 0 / 0 / 1 |
-| 14 | 坐标与 DPI | `POC-14-plan.md` | ✅ `POC-14-result.md` | `poc/poc-14/`（18 文件） | `a6e7c23` | 9 / 0 / 0 / 3 |
-| 16 | 架构与执行单元（Bundle/IPC/HUD） | `POC-16-architecture-and-execution-unit.md` | ✅ `POC-16-result.md` | `poc/poc-16/`（161 文件） | `cdcee59` | 4 / 6 / 1 / 2 |
-| 03 | 中文输入与敏感信息 | `POC-03-ime-and-sensitive.md` | ❌ | ❌ | — | NOT STARTED |
+| 02 | 存储路径、权限、原子写入、schema | `POC-02-storage-path-and-schema.md` | ✅ `POC-02-result.md` | `poc/poc-02/` | `cdcee59` | 8 / 1 / 1 / 1 |
+| 09 | 事件采集性能与体积 | `POC-09-plan.md` | ✅ `POC-09-result.md` | `poc/poc-09/` | `ce24619` | 3 / 2 / 0 / 2，**独立 FAIL 1** |
+| 13 | 键盘规范化（键码/配对/字符） | `POC-13-plan.md` | ✅ `POC-13-result.md`（A 阶段） | `poc/poc-13/` | `6dfdb6a` | 9 / 0 / 0 / 1 |
+| 14 | 坐标与 DPI | `POC-14-plan.md` | ✅ `POC-14-result.md`（A 阶段） | `poc/poc-14/` | `a6e7c23` | 9 / 0 / 0 / 3 |
+| 16 | Bundle/执行单元/IPC/HUD | `POC-16-architecture-and-execution-unit.md` | ✅ `POC-16-result.md` | `poc/poc-16/` | `cdcee59` | 4 / 6 / 1 / 2 |
+| 03 | 中文输入与敏感信息 | `POC-03-ime-and-sensitive.md`、`POC-03-plan.md`（本轮） | ❌ | ❌ | — | NOT STARTED |
 | 05 | 插件共存与外部活动检测 | `POC-05-coexistence.md` | ❌ | ❌ | — | NOT STARTED |
-| 06 | UI 控制面（Dock/胶囊/托盘） | `POC-06-ui-surface.md` | ❌ | ❌ | — | NOT STARTED |
-| 08 | 触发语义、热键过滤、录制草稿 | `POC-08-triggers-and-draft.md` | ❌ | ❌ | — | NOT STARTED |
+| 06 | UI 控制面 | `POC-06-ui-surface.md` | ❌ | ❌ | — | NOT STARTED |
+| 08 | 触发语义/热键过滤/录制草稿 | `POC-08-triggers-and-draft.md` | ❌（子项拆入 W4/W5/W6/W8，最终仍出独立验收报告） | ❌ | — | NOT STARTED（已排期） |
 | 10 | 回放授权与基础安全校验 | `POC-10-replay-safety.md` | ❌ | ❌ | — | NOT STARTED |
-| 11 | Agent 工具机制、异步任务、授权隔离 | `POC-11-agent-tools.md` | ❌ | ❌ | — | NOT STARTED |
-| 12 | 崩溃恢复、临时文件、安全释放 | `POC-12-crash-recovery.md` | ❌ | ❌ | — | NOT STARTED |
-| 15 | 回放引擎时间精度、注入状态 | `POC-15-replay-engine.md` | ❌ | ❌ | — | NOT STARTED |
+| 11 | Agent 工具/异步任务/授权隔离 | `POC-11-agent-tools.md` | ❌ | ❌ | — | NOT STARTED |
+| 12 | 崩溃恢复/临时文件/安全释放 | `POC-12-crash-recovery.md` | ❌ | ❌ | — | NOT STARTED |
+| 15 | 回放引擎时间精度/注入状态 | `POC-15-replay-engine.md` | ❌ | ❌ | — | NOT STARTED |
 
-## 3 已收口 5 个 POC 的结论与遗留
+## 3 已完成 POC 的结论、边界与遗留
 
 ### 3.1 POC-02（存储，8 PASS）
 
-结论：KnownFolder 派生路径 + `workflowsDir` 覆盖可用；不可写目录抛 `EPERM` 且不静默切换；ENOSPC 注入下写失败即停、已写 JSONL 逐行可解析；v999/v0/损坏 JSON 均被明确拒绝且不覆盖；20 轮 × 6 进程并发写无覆盖、无 `.tmp-` 残留；CON/PRN/AUX/非法字符/超长名全部安全落盘（UUID 文件名 + 显示名）。
+结论：KnownFolder 派生路径 + `workflowsDir` 覆盖；不可写目录抛 `EPERM` 不静默切换；ENOSPC 注入写失败即停、已写 JSONL 逐行可解析；schema 高/低/损坏版本明确拒绝且不覆盖；20 轮 × 6 进程并发无覆盖无残留；保留名/非法字符安全落盘。
 
-遗留：
-- `#1b` 中文 Windows 用户名 **NOT TESTED**（本机 `USERNAME=leo` 为 ASCII；用中文目录名替代，不等价）。
-- `#3b` 真实磁盘满 **BLOCKED**（只做了 ENOSPC 注入，模拟不等于真实）。
-- `#2c` 「降级到可配置目录并显示实际目录」为 **PARTIAL**（解析器已返回 `{dir, source}`，UI 展示属 Dashboard 层，未在纯 Node POC 中验证）。
+遗留：`#1b` 中文 Windows 用户名 NOT TESTED（本机 ASCII；中文目录名不等价）；`#3b` 真实磁盘满 BLOCKED（仅注入）；`#2c` 降级目录展示 PARTIAL（UI 层）。
 
-### 3.2 POC-09（采集，3 PASS / 2 PARTIAL / 2 NOT TESTED）
+### 3.2 POC-09（采集，3 PASS / 2 PARTIAL / 2 NOT TESTED + 独立 FAIL 1）
 
-结论：100/1000Hz 合成事件流零丢失（20 万事件）；节点与 Electron 内存线性增长 ≈230B/事件、空闲 RSS 净增 1.3–6.0MB、CPU 0.14–0.27%；JSONL 115–138B/事件；10/30 分钟 × 双运行时 × 空闲/负载 8 项长跑无崩溃、无迟到事件、落盘条数等于采集条数；rel 单调、wall 记录跳变；1000 次 IPC 开销 mean 41–93µs、p99 <1ms（Node 与 Electron 分别计）。
+结论：100/1000Hz 合成事件流零丢失（20 万事件）；≈230 B/事件内存、空闲 RSS +1.3–6.0MB、CPU 0.14–0.27%；JSONL 115–138 B/事件；10/30 分钟 × 双运行时 × 空闲/负载 8 项长跑无崩溃、无迟到、落盘=采集；Phase B 真实物理输入 2729 事件、0 未配对、0 顺序异常；1000 次 IPC 开销 Node mean 41–62µs / Electron 92–93µs（p99 <1ms，两运行时分别计）。
 
-遗留：
-- `#3` 体积「提示阈值」PARTIAL（真实 10/30 分钟体积已测，阈值 UI 未定）。
-- `#5` 录制 JSONL 重注入成功 46/46，但**时间误差未测**（无权威采样基准）→ NOT TESTED。
-- `#6` 是否插值 → NOT TESTED（需与 POC-15 回放视觉一致性联合判定）。
-- `#7` 真实系统时钟跳变/休眠未测（模拟通过）→ PARTIAL。
+**独立 FAIL（保留）**：键盘高频注入（>3.2 ev/s）本机不可达——每个键盘事件 `SendInput` 耗时 309–315ms，API 内部占 99.9%（§9.1）；`keybd_event` 同样。Plan B 需用户批准，且不得静默降速。
+
+子项 NOT TESTED（6 项，§6）：重注入时间误差、是否插值、时钟跳变/休眠、Electron 真实 Hook 下的键盘完整性、键鼠混合 1000Hz、以及「未知差异」的跨应用复现。
+
+PARTIAL：`#3` 体积提示阈值、`#7` 真实时钟跳变。
 
 ### 3.3 POC-16（架构与执行单元，4 PASS / 6 PARTIAL / 1 BLOCKED / 2 NOT TESTED）
 
-结论：host 单包双条目可加载（`--dump-config` 出现 `# == dsh-rpa-poc16`）；native `uiohook-napi` 在 Electron 主进程 / as-Node / Host Node 三种运行时均可 `require`（7ms/6–7ms/13ms）；headless 挂载、HUD 页面装配、Compose 禁用/启用流程可跑通；卸载后配置清理正常。
+结论（与原始文档逐条对齐）：host 单包双条目可加载；native `uiohook-napi` 在 Electron 主进程 / as-Node / Host Node 三种运行时 `require` 成功（7 / 6–7 / 13ms）；Worker 与 Child 均实现启停/状态/取消/释放；**JS 异常隔离**：Child exit 1、父存活、可重启。
 
-遗留：
-- `#3` 打包分发：tgz 装入 profile 可解析 `index.mjs`，但 **asar 内 `.node` 未验证**（与 ADR-0005 发布阻塞同源）→ PARTIAL。
-- `#6` 崩溃隔离 **BLOCKED**（受限环境无法稳定复现进程异常退出，需真实 desktop profile 验证）。
-- `#1/#2/#7/#10/#11` PARTIAL：Electron 内 actual hook 未跑、HUD 为静态页面非产品级、Q3 为 stub 参数、IPC 生命周期简化。
-- `#12/#13` NOT TESTED（未在真实 DSH 桌面端常驻验证）。
+**不得扩大解释的部分**：
+- `#11` 崩溃隔离 = **PARTIAL**，仅覆盖 JS 异常；**native AV / abort / 栈溢出 / 句柄泄漏未测**（归 POC-12）。
+- `#12` 卸载清理 = **NOT TESTED**：hook 停止、Worker/Child 退出、IPC 监听移除、全局热键注销、托盘销毁、HUD 关闭、无残留进程，本轮均未做；临时文件清理属 POC-02 证据，**不能替代**。
+- `#3` 打包分发 PARTIAL：tgz 装入 profile 可解析入口，**asar 内 `.node` 未验证**。
+- `#7` HUD PARTIAL：仅独立 Electron 应用；真实 DSH Host 内建窗口、IPC、控制事件过滤、卸载清理未验证。
 
-### 3.4 POC-13（键盘，A 阶段冻结 9 PASS / 1 NOT TESTED）
+**后续归属**：真实 Host/Client 装配与 DSH 内 HUD → POC-06（M5/M6）；native 崩溃隔离与强杀恢复 → POC-12（W4）；打包分发/asar → POC-16 后续项（M0 前完成）；卸载生命周期 → POC-12 + POC-06。
 
-结论：uiohook Windows 事件字段只有 `type/time/{alt,ctrl,meta,shift}Key/keycode`，无 rawcode/flags；`keycode` = 注入扫描码，扩展键带 `E0` 前缀（源码 `keycode_to_scancode` 取 `VC_*` 表列）；配对按 keycode 不依赖修饰键（39/39）；Shift↓A↓Shift↑A↑ 可正确配对；`ToUnicodeEx` flags=0 与 flags=4（bit2）在 53 键 × 双布局下**逐字节相同、无状态副作用**；左右修饰键/扩展键/小键盘/功能键/OEM 身份可区分；p99 <1ms（映射函数本身）。
+### 3.4 POC-13（键盘，A 阶段 9 PASS / 1 NOT TESTED）
 
-遗留：`#8` 第二键盘布局 **NOT TESTED**（用户不批准安装/切换布局）；`#4` 长按自动重复已在干净会话复测（§7.2），距表已同步。
+结论：uiohook Windows 事件字段仅 `type/time/{alt,ctrl,meta,shift}Key/keycode`，无 rawcode/flags；`keycode` = uiohook 的 `VC_*` 编码（**不是** Windows 扫描码的直读），扩展键编码为 `0xE0xx`；配对按 keycode、不依赖修饰键（39/39）；Shift↓A↓Shift↑A↑ 正确配对；左右修饰键/扩展键/小键盘/功能键/OEM 可区分；`ToUnicodeEx` flags=0 与 flags=4（bit2）在**同一 zh-CN 布局**下 53 键输出逐字节相同、无状态副作用。
 
-### 3.5 POC-14（坐标，A 阶段冻结 9 PASS / 3 NOT TESTED）
+**布局覆盖澄清（修正 v1 的「双布局」表述）**：
+- 实机存在 HKL：zh-CN `0x08040804`（134481924，前台实际使用）、en-US `67699721`（仅枚举，未用于转换）。
+- 实际转换只用**前台线程布局（zh-CN）**；flags bit2 对比也只在 zh-CN 下做。
+- 第二键盘布局（切换/模拟）为 **NOT TESTED**（C 阶段未获批；用户不批准安装/切换布局）。凡依赖「多布局」的结论一律不作数。
 
-结论：uiohook x/y = **物理屏幕像素**（150% 主屏 + 100% 副屏跨屏 12 点 Δ0；`GetCursorPos`/`GetPhysicalCursorPos`/`EnumDisplayMonitors`/`GetSystemMetrics`/Electron `screen` 五源对比完成）；SendInput 绝对归一化 + `MOUSEEVENTF_VIRTUALDESK` 边界/四角/跨屏可用；坐标误差 ≤1px（受控点全 0）；负坐标 8/8 原样上报、合法点 Δ0；Electron `screen` 返回 **DIP**（需按每屏 scaleFactor 换算）；混合 DPI 下**不能**用单一全局比例（已证必要性）。
+**keycode ↔ SendInput 扫描码的映射依据与边界（修正 v1 的直接等同表述）**：
+- 依据：`uiohook-napi/libuiohook/src/windows/input_helper.c` 的 `keycode_to_scancode()` 取 `VC_*` 表（`include/uiohook.h`）列 0；`keycode` 值即该表编码。
+- 一致的部分：实测 45 个键位的 keycode 与注入扫描码一致（含 `0xE0xx` 扩展键），故「去 `E0` 前缀 + `KEYEVENTF_EXTENDEDKEY`」对**已验证键位**成立。
+- 不一致的部分：HOME/END/INSERT/DELETE/PGUP/PGDN 的 `VC_*` 为 `0x0Exx`，而 LEFT/UP 等为 `0xE0xx`——**编码不统一**，不能用一个通用公式推导全部键位。
+- 边界：验证集外键位、IME 相关键（`VK_PROCESSKEY` 0xE5、`VK_PACKET` 0xE7）、厂商自定义键未验证；回放侧必须按「keycode→扫描码」显式映射表处理，未测键位在 POC-15 前不得默认可用。
 
-遗留（3 项 NOT TESTED，均需人工/环境）：
-- 鼠标 1000Hz 捕获上限：仅在 ToDesk 远程会话测得 ≈120 事件/秒，用户决定跳过本机复测 → **不据此判定**。
-- 125% / 175% 缩放（两项）：需人工改显示设置。
-- 另记：落在虚拟桌面显示空洞的坐标会被 OS 钳位，属平台行为，不作为产品保证。
+### 3.5 POC-14（坐标，A 阶段 9 PASS / 3 NOT TESTED）
 
-## 4 未开始的 8 个 POC
+结论：uiohook x/y = **物理屏幕像素**（150% 主屏 + 100% 副屏跨屏 12 点 Δ0；五源对比完成）；SendInput 绝对归一化 + `MOUSEEVENTF_VIRTUALDESK` 边界/四角/跨屏可用；受控点误差 Δ0（≤1px）；负坐标 8/8 原样上报；Electron `screen` 返回 **DIP**；混合 DPI 下**不能**用单一全局比例。
 
-| POC | 已有文档内容 | 缺什么 |
+**DIP 换算（修正表述）**：必须按**每个显示器各自的原点与缩放**换算，而不是把全局物理坐标除以某个 scaleFactor：
+
+```
+dip = (phys - mon.physOrigin) / mon.scale + mon.dipOrigin
+```
+
+原点从 `EnumDisplayMonitors` 的 `rcMonitor` 与 Electron `screen.getAllDisplays()` 的 `bounds/workArea` 逐屏对应取得；全局统一比例在混合 DPI 下已证错误。
+
+**显示空洞（invalid target）**：落在虚拟桌面矩形内、但不属于任何显示器 `rcMonitor` 的坐标，OS 会把光标钳到别的显示器（POC-14 §11 实测 2 点被钳位）。**回放前必须检测并拒绝**（报错 `target-outside-displays`），**不允许**静默钳位——已写入 ADR-0012 补充与 POC-15 验收项。
+
+遗留（3 项 NOT TESTED，人工）：鼠标 1000Hz 捕获上限（仅 ToDesk 远程数据）、125%/175% 缩放、以及 B 阶段人工物理输入项。**不阻塞 W3**，但依赖这些环境的结论不得提前认定通过。
+
+## 4 未开始的 8 个 POC 与 POC-08 拆解
+
+| POC | 已有文档 | 缺什么 |
 | --- | --- | --- |
-| 03 | 验证清单（IME 中文、密码/敏感、剪贴板注入、多应用矩阵） | 实验代码、真实 IME 输入、敏感字段判定用例 |
-| 05 | 验证清单（与 pilot 共存、外部活动检测、strict 模式） | pilot 0.7.7 安装态实验、双插件同时加载 |
-| 06 | 验证清单（Dock/胶囊/托盘、宿主能力边界、六态回显） | client 插件、HUD 真实窗口、状态同步 |
-| 08 | 验证清单（触发语义、热键过滤、草稿抢救） | 全局热键注册实验、过滤矩阵、草稿恢复 |
-| 10 | 验证清单（免抢焦点等待、注入权限预判、失败可观测） | 窗口等待/权限探测实验、失败注入 |
-| 11 | 验证清单（工具返回 taskId 后续跑、授权不串任务、会话结束不丢） | 真实 DSH 会话内 async 任务实验 |
-| 12 | 验证清单（崩溃恢复、临时文件、键鼠安全释放、状态机） | 崩溃注入、孤儿按键检测、恢复实验 |
-| 15 | 验证清单（20 个时间精度/注入状态/安全释放场景） | 回放引擎实验代码、20 场景执行 |
+| 03 | 验证清单 + 本轮 `POC-03-plan.md` | 实验代码、IME 提交文本矩阵、敏感字段审计 |
+| 05 | 验证清单 | pilot 0.7.7 安装态、双插件同时加载 |
+| 06 | 验证清单 | client 插件、真实 HUD、六态同步 |
+| 08 | 验证清单 | 子项拆入 W4/W5/W6/W8；最终独立出 POC-08 验收报告 |
+| 10 | 验证清单 | 窗口等待/权限探测/失败注入 |
+| 11 | 验证清单 | 真实会话内 async 任务 |
+| 12 | 验证清单 | 崩溃注入、孤儿按键、恢复 |
+| 15 | 验证清单 | 回放引擎代码、20 场景 |
 
-## 5 阻塞与发布风险（按 POC-PLAN）
+**POC-08 子项归属（本轮明确）**：草稿恢复 → W4（POC-12 同批）；全局热键注册与控制事件过滤 → W5（POC-10 同批）；紧急停止响应 → W6（POC-15 同批）；UI 触发一致性 → W8（POC-06 同批）。复用同批实验代码，但**验收项独立**，最终仍提交 POC-08 报告。
 
-- **开发阻塞 10 项**：已完成 5（02/16/09/13-A/14-A），**未完成 5**（03/12/10/15/11）→ 这 5 项不完成，正式开发不应开始。
-- **发布阻塞 3 项**：① libuiohook MIT 许可证与 `.node` 分发未落地（POC-16 #3）；② Electron 内 asar/native 加载未验证；③ POC-11 真实会话异步任务未验证。
-- **可降级项**（可按 Plan B 降级，但不得取消状态提示与紧急停止）：POC-06/05 UI 与共存、POC-13 中文输入、POC-09 插值、POC-15 高密度 mousemove（不得限速抽样）。
+## 5 阻塞与发布风险
 
-## 6 下一步（建议顺序，未经授权不执行）
+- **开发阻塞 10 项**：已完成 5（02/16/09/13-A/14-A），未完成 5（03/12/10/15/11）。POC-16 的 PARTIAL/BLOCKED 项按 §3.3 归属后续，不重复计为新阻塞。
+- **发布阻塞 3 项（保持开放）**：
+  1. **libuiohook 许可证与原生二进制分发**（分三层说明，修正 v1 的笼统表述）：
+     - **npm 包 `uiohook-napi@1.5.5`**：MIT（`node_modules/uiohook-napi/LICENSE`，© Alexander Drozdov）——只覆盖 JS 包装与 addon 代码。
+     - **内嵌 `libuiohook` 源码**：`libuiohook/include/uiohook.h:6-16` 头注为 **LGPL-3.0-or-later**；npm 包内**未附** LGPL 全文或 COPYING → 需自行补齐。
+     - **最终分发**：若随插件分发 `prebuilds/*/*.node`（含 libuiohook 编译产物），须履行 LGPL 义务：随包附许可证文本、提供对应源码或可重链接方式，并在 NOTICE 中声明。**不能**以「npm 包是 MIT」为由跳过。
+  2. Electron/asar 内 `.node` 加载与打包（POC-16 #3 后续项）。
+  3. POC-11 真实会话异步任务可用性。
+- **可降级项**：POC-06/05 UI 与共存、POC-13 中文（若取不到提交文本则降级物理回放）、POC-09 插值、POC-15 高密度 mousemove（不得限速抽样）。
 
-1. W3 = POC-03（中文/敏感）：需真实 IME 与测试应用矩阵，可与 W5(POC-10)/W6(POC-15) 的纯逻辑部分并行；全局 Hook/注入类实验串行。
-2. W4 = POC-12（崩溃恢复与安全释放）：含「子进程强杀 ≠ 安全释放」验证（评审第 6 条）。
-3. W5 = POC-10（回放授权/安全校验）。
-4. W6 = POC-15（回放引擎）：吸收 SendInput spike（koffi vs C# helper 同序列计时）与「一包双条目」实验（评审第 4/5/21 条）。
-5. W7 = POC-11（Agent 工具/异步任务）。
-6. W8 = POC-06 → POC-05（UI → 共存）。
-7. 全部完成后再：提交最终技术验证总结 → 评审 → `to-spec` → `to-tickets` → 按 M0–M7 开发。
+## 6 下一步
 
-## 7 与实施方案草案的关系
-
-`docs/w2/implementation-plan.md` 保留为开发规划草案（里程碑 M0–M7），已按评审意见加注：SendInput 选型需 spike 后定、Child 优先但待 POC-12/15 结论、HUD 优先且允许降级为托盘+Dock、UUID 目录需与 ADR-0005 对齐、不做 schema 迁移器、键盘配对以 POC-13 为准、坐标参数以 POC-14 实测为准、删除 ≥18/20 数量门槛、15.5 人日为初估。
+1. **W3 = POC-03**：方案见 `docs/poc/POC-03-plan.md`，待批准后执行；执行中不阻塞 POC-13/14 人工项。
+2. W4 = POC-12（+ POC-08 草稿恢复）→ W5 = POC-10（+ POC-08 热键/过滤）→ W6 = POC-15（+ POC-08 紧急停止）→ W7 = POC-11 → W8 = POC-06（+ POC-08 UI 触发）→ POC-05。
+3. 全部完成后再：最终技术验证总结 → 评审 → `to-spec` → `to-tickets` → 按 M0–M7 开发。
