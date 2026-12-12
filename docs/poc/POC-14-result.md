@@ -124,3 +124,27 @@
 1. 内部协议用**物理像素**（uiohook / GetPhysicalCursorPos 一致）。
 2. 与 UI 层交换坐标时，必须做 **物理→DIP 的按显示器映射**：先按物理 rect 找到显示器，再用该显示器 `scaleFactor` 除；**不能用单一全局比例**（混合 DPI 下副屏 1.0、主屏 1.5）。
 3. Electron 侧只能拿到 DIP，所以 UI 点击/悬浮提示的位置需要反向（DIP→物理）换算，且窗口要用 `setBounds` 的 DIP 值。
+
+## 10. A 阶段收口（2026-12-12 18:38）
+
+**会话限制（必须记录）**：本阶段后段实验经 **ToDesk 远程会话**进行。远程通道会聚合/限速键鼠事件，因此：
+- 键盘长按丢事件（已复测改判 PASS，§7）与本阶段鼠标 ≈120 事件/秒（§8）**都不能作为 uiohook 本机能力的结论**；
+- 坐标/DPI/Electron 结论（§2–§9）不依赖输入速率，**远程会话下仍成立**。
+
+**A 阶段状态汇总**
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 1 uiohook 坐标空间 = 物理像素 | PASS | §2/§4，三源 Δ0 |
+| 2 150% 主屏 + 100% 副屏跨屏 | PASS | §4，12 点 Δ0 |
+| 3 100%：GetCursorPos = GetPhysicalCursorPos | PASS | §4 |
+| 4 混合 DPI 取物理坐标 | PASS | §5（SetThreadDpiAwarenessContext(-1) 受控实验） |
+| 5 虚拟桌面范围 | PASS | EnumDisplayMonitors + 实测 (0,0,3840×1080) |
+| 6 SendInput 绝对归一化 | PASS | 边界/四角/跨屏 |
+| 7 误差 <1px | PASS | 所有受控点 Δ0，roundtrip 0 |
+| 8 Electron screen API = DIP | PASS | §7（100%）、§9（150%，Δ0 需换算） |
+| 9 鼠标 1000Hz 捕获上限 | **PARTIAL** | §8：远程下 ≈120 事件/秒，**需本机会话复核** |
+| 10 负坐标 | NOT TESTED | 需人工把副屏拖到主屏左侧 |
+| 11 125% / 175% | NOT TESTED | 需人工改缩放 |
+
+**待人工（本机会话一次性做完）**：① 鼠标高速移动复测；② 副屏左侧（负坐标）；③ 主屏 125%/175% 各一次 escreen+coord。完成后回写 ADR-0012 与本文件。
