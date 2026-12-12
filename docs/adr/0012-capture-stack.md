@@ -70,5 +70,5 @@ uiohook 原始事件
 3. **修饰键**：Down/Up 配对用 keycode 配对与 Shift/Ctrl/Alt 状态无关；Shift↓A↓Shift↑A↑ 场景 39/39 配对、0 未配对（A 阶段实测）。
 4. **ToUnicodeEx**：`wFlags bit2 (0x4)` 在本机 zh-CN 布局下对 53 键的输出与 `flags=0` **逐字节相同**，无死键/状态变化；仍需在前台线程布局（HKL）下调用，`VK_DIVIDE` 需去 `E0` 前缀。
 5. **性能口径**：纯映射函数 p99 3.8–16.9µs（n=10000）不能代表完整采集链路；链路指标以 POC-09 的 42.9µs/事件为准，两者分开记录。
-6. **坐标（POC-14 A）**：本机实测为 2×1920×1080 @ **100%**（非此前假设的 150%，`AppliedDPI=144` 是遗留值）→ 150%/混合 DPI 结论**未验证**，不得据此写死缩放公式；100% 下 uiohook/GetCursorPos/GetPhysicalCursorPos/SendInput 四者一致，0px 误差，越界坐标被 SendInput 静默钳到边界。
+6. **坐标（POC-14 A）**：混合 DPI 实测（主屏 150% / 副屏 100%）下 **uiohook 的 x/y 是物理像素**，与 PM-aware 进程的 `GetCursorPos`/`GetPhysicalCursorPos` 及 SendInput 物理目标三者一致，12 个目标点 0px 误差、60 点随机往返 0px；uiohook 坐标**无需按屏缩放**，可直接作为内部坐标基准（ADR-0006 Coord 协议维持「物理像素」）。反向证据：DPI-unaware 进程里 `GetCursorPos` **和** `GetPhysicalCursorPos` 都被虚拟化成逻辑坐标（150% 屏 960,540 → 640,360），只有 PM-aware 进程能读到物理值；`SetProcessDpiAwarenessContext(-4)` 返回 false → 不宣称 PerMonitorV2 生效。逻辑坐标仅用于展示/窗口几何，换算必须逐显示器取 scale（同一虚拟桌面内 1.5 与 1.0 并存，全局比例公式不成立）。
 7. **注入安全**：注入 `LWIN` 会抢前台（本次实测导致 55/78 事件落在非测试窗口）。→ 回放/实验默认**禁止注入 Win/系统键**，除非有专门白名单 + 前台守卫。

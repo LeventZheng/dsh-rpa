@@ -59,11 +59,13 @@ for (const [x, y] of targets) {
   await sleep(350);
   const mv = moves.filter((m) => m.type === "MOUSE_MOVE" && m.deliverMs >= mark - 5);
   const last = mv.length ? mv[mv.length - 1] : null;
+  let logical = null;
+  try { logical = JSON.parse((await runGeo(["logical"])).stdout); } catch {}
   let parsed = null;
   try {
     parsed = JSON.parse(res.stdout);
   } catch {}
-  rows.push({ target: [x, y], geo: parsed, hook: last, hookSamples: mv.length });
+  rows.push({ target: [x, y], geo: parsed, logical, hook: last, hookSamples: mv.length });
 }
 
 // roundtrip via geo (random points inside virtual screen)
@@ -110,6 +112,19 @@ const summary = rows.map((r) => ({
   physical: r.geo ? [r.geo.physical[0], r.geo.physical[1]] : null,
   hookDelta: r.hook && r.geo ? [r.hook.x - r.target[0], r.hook.y - r.target[1]] : null,
   physDelta: r.geo ? [r.geo.dx, r.geo.dy] : null,
+  logical: r.logical ? r.logical.logical : null,
+  space: (() => {
+    if (!r.hook || !r.geo || !r.logical) return "unmeasured";
+    const [hx, hy] = [r.hook.x, r.hook.y];
+    const [px, py] = r.geo.physical;
+    const [lx, ly] = r.logical.logical;
+    const isPhys = hx === px && hy === py;
+    const isLog = hx === lx && hy === ly;
+    if (isPhys && isLog) return "indistinguishable";
+    if (isPhys) return "PHYSICAL";
+    if (isLog) return "LOGICAL";
+    return "other";
+  })(),
 }));
 console.log(JSON.stringify({ out: OUT, monitors: info.monitors, virtualScreen: info.virtualScreen, cursor: info.cursor, summary, roundtrip: { n: roundtrip.n, meanErr: roundtrip.meanErr, maxErr: roundtrip.maxErr }, extremes }, null, 1));
 process.exit(0);

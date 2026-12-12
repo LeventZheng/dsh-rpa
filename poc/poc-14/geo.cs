@@ -1,4 +1,4 @@
-﻿// EXPERIMENT 鈥?POC-14 throwaway tool. Not production.
+// EXPERIMENT 鈥?POC-14 throwaway tool. Not production.
 // geo.exe: reports monitor/DPI/coordinate facts and does SendInput absolute moves.
 // Compiled with csc 4.0.30319 (C# 5) + /win32manifest:geo.manifest (PerMonitorV2).
 using System;
@@ -145,6 +145,20 @@ static class Geo
     }
 
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
+    [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr ctx);
+
+    // DPI_AWARENESS_CONTEXT_UNAWARE = -1 : read GetCursorPos in the virtualized (logical) space
+    // from a PMv2 process (thread-level override), to separate logical vs physical coordinates.
+    static string Logical()
+    {
+        IntPtr prev = GetThreadDpiAwarenessContext();
+        SetThreadDpiAwarenessContext(new IntPtr(-1));
+        POINT p; GetCursorPos(out p);
+        POINT pp; GetPhysicalCursorPos(out pp);
+        SetThreadDpiAwarenessContext(prev);
+        return string.Format("{{\"logical\":[{0},{1}],\"physical\":[{2},{3}]}}", p.X, p.Y, pp.X, pp.Y);
+    }
+
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr hwnd, StringBuilder sb, int max);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
@@ -182,7 +196,7 @@ static class Geo
 
     static int Main(string[] args)
     {
-        // PER_MONITOR_AWARE_V2 = -4锛欳LR 鍙兘鍦ㄥ惎鍔ㄦ椂璁捐繃 awareness锛岃繖閲屽己鍒惰鐩栧苟濡傚疄涓婃姤鏄惁鎴愬姛
+        // request PMv2; report whether it actually took effect
         bool v2 = SetProcessDpiAwarenessContext(new IntPtr(-4));
         if (args.Length == 0) { Console.WriteLine("usage: geo info | geo move x y | geo roundtrip n | geo windows | geo dpi <hwnd|fg> (v2set=" + v2 + ")"); return 2; }
         if (args[0] == "info") { Console.WriteLine(Env()); return 0; }
@@ -194,6 +208,7 @@ static class Geo
             Console.WriteLine(string.Format("{{\"pid\":{0},\"open\":{1},\"hr\":{2},\"awareness\":{3},\"name\":\"{4}\"}}", args[1], h == IntPtr.Zero ? "false" : "true", hr, v, v >= 0 ? A(v) : "unknown"));
             return 0;
         }
+        if (args[0] == "logical") { Console.WriteLine(Logical()); return 0; }
         if (args[0] == "move" && args.Length >= 3) { Console.WriteLine(Move(int.Parse(args[1]), int.Parse(args[2]))); return 0; }
         if (args[0] == "roundtrip" && args.Length >= 2) { RandTest(args[1]); return 0; }
         Console.WriteLine("bad args"); return 2;
