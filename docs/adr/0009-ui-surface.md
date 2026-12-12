@@ -25,12 +25,13 @@
 16. MVP 不做复杂悬浮工具栏、自定义主题、多套布局。
 17. HUD 采用**独立 BrowserWindow** 方案（ADR-0014）；若 POC-16 证明不可行，按本 ADR 第 11/14 条降级，但**不得削弱紧急停止可靠性与录制/回放状态可见性**这两项安全要求。
 
-## 验证状态（2026-12-12，POC-16 #7）
+## 验证状态（2026-12-12，POC-16 #7；2026-12-12 复审）
 
-独立 BrowserWindow 方案在 Electron 44.7.0 主进程实测成立：
+独立 BrowserWindow 方案在**独立 Electron 44.7 应用**内实测成立：
 
 - `alwaysOnTop=true`（level `screen-saver`），失焦 400ms 后仍可见且置顶；`skipTaskbar=true`、`focusable=false`、`setPosition` 生效（150% 缩放，bounds 与请求 1px 一致）。
 - 渲染层 `sandbox:true + contextIsolation:true + nodeIntegration:false`：页面内 `require`/`process` 不可见、`require('fs')` 抛 `ReferenceError` → 胶囊页面必须经受控 IPC 访问 Host，不能直接触达核心。
+- **范围限制**：PASS **不代表**在真实 DSH Host 内创建窗口、与 Host Service 的 IPC 往返、控制事件过滤（第 10 条）、卸载时窗口销毁已通过——这些留 POC-06/POC-12。
 - 未测：鼠标穿透、遮挡任务栏、与 DSH 主窗口的 Z 序竞争、独占全屏/Secure Desktop（第 11/12 条仍按原降级规则处理）。
 
 ## 后果

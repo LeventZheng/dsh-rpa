@@ -1,114 +1,86 @@
 # POC-16 验证记录：环境、Bundle、Host/Client、native 模块与执行单元
 
-- 状态：**PASS 9 / PARTIAL 3 / BLOCKED 1 / FAIL 0**（2026-12-12）
+- 状态（**2026-12-12 复审后**）：**PASS 4 / PARTIAL 6 / BLOCKED 1 / NOT TESTED 2 / FAIL 0**
 - 方案来源：`docs/poc/POC-PLAN.md` W0
 - 实验代码：`poc/poc-16/`（PROTOTYPE，非正式实现；`node_modules`、下载包不入库）
-- 证据：`poc/poc-16/evidence/`（`units.json`、`hook-window.json`、`compose.json`、`electron-hud` 标准输出）
-- 运行日志：见各节「证据」
+- 证据：`poc/poc-16/evidence/`（`units.json`、`ipc-1000.json`、`hook-window.json`、`compose.json`）、`HUD_RESULT` 标准输出
 
-## 0. 环境
+## 0. 复审修订说明（对应 W0 评审意见）
 
-两个运行时都做了实测，结果不可互相替代：
+初版报告把「加载成功」「启停成功」「收到事件」「取消生效」混为一谈，本版按评审意见拆分并重新判定：
+
+1. **三层拆分**：native 加载成功 ≠ Hook 启停成功 ≠ 实际收到键鼠事件。6 秒 Hook 窗口计数为 0（该窗口内没有注入任何输入），**不能作为采集成功证据**；事件接收证据来自另一实验（Electron-as-Node 探针向 Notepad 测试窗口注入预定义按键，收到 keydown/keyup 各 6、mousemove 103、mousedown 1），本报告明确关联该证据并标注「注入输入」。
+2. **崩溃隔离范围收窄**：Worker/Child 内 JS 抛错导致 exit 1、父进程存活，只证明**该进程的 JS 异常**可隔离；native Access Violation、进程级 abort、栈溢出等未测（POC-12/POC-15）。
+3. **执行单元选型**：Child Process 只是**首选候选**（依据 ADR-0014 第 12 条「性能都达标时优先子进程」），最终由 POC-12（watchdog/恢复）与 POC-15（回放/紧急停止）决定，本报告不下最终结论。
+4. **IPC 次数**：初版 200 次是快速探针，未达原验收标准 1000 次；本版补测 1000 次并用 `process.hrtime.bigint()` 以**微秒**记录（初版用 `Date.now()` 毫秒取整，p50=0 是取整假象）。
+5. **#10 时间语义**：只测了「发出停止指令 → 自旋循环观测到标志」一个区间；「停止正常注入」「完成安全释放」未发生也未测（无注入实验），完整紧急停止归 POC-15。
+6. **HUD 结论范围**：PASS 仅限**独立 Electron 44.7 应用**；在真实 DSH Host 内创建窗口、IPC 通信、控制事件过滤、卸载清理均未验证。
+7. **#12 按原标准改判**：POC-16 第 12 项原标准是「插件禁用/重载时 hook 停止、Worker/子进程退出、IPC 监听移除、全局快捷键注销、托盘销毁、HUD 关闭、无残留进程」。本轮的临时文件清理**不属于**该项，故 #12 判 **NOT TESTED**（临时文件清理只作为存储侧补充证据记录在 POC-02）。
+8. **#13 相应收窄**：只验证了「移出/加回 bundles 后重启是否挂载」，未验证重复 hook、重复托盘、僵尸执行单元，故 NOT TESTED。
+9. 未为关闭剩余项修改真实 desktop profile，也未重跑整个 W0。
+
+## 1. 环境
+
+两个运行时都实测，结果不可互相替代：
 
 | 运行时 | 版本 | ABI(modules) | napi | uiohook 加载 |
 |---|---|---|---|---|
-| Electron 44.7.0 主进程 / Electron-as-Node | Chromium 144, Node 24.21.0 | 149（Electron 主进程） | 10 | 主进程 7ms；as-Node 6–7ms |
-| DSH CLI Host（真实 DSH Host 进程） | Node 26.14.0 | 147 | 10 | 13ms |
+| Electron 44.7.0 主进程 | Chromium 144 / Node 24.21.0 | 149 | 10 | 7ms |
+| Electron-as-Node（同二进制） | Node 24.21.0 | 149 | 10 | 6–7ms |
+| DSH CLI Host（真实 Host 进程） | Node 26.14.0 | 147 | 10 | 13ms |
 | 纯 Node（主运行时 node.exe） | 24.21.0 | 137 | 10 | 7–8ms |
 
-- 桌面端 `D:\Software\DeepSeek Harness.exe` 是 Electron 44.7.0；`ELECTRON_RUN_AS_NODE=1` 时运行 Node 24.21.0。
-- DSH Web/桌面 app 由 Electron 主进程加载，插件 Host 代码运行在 Electron 主进程的 Node 层（与本表第一行同 ABI）。
+## 2. 逐项结论（按原验收标准重判）
 
-## 1. Host 挂载（桌面端 / CLI）— PARTIAL
+| # | 场景 | 状态 | 依据 |
+|---|---|---|---|
+| 1 | Bundle 装配 | **PARTIAL** | host 条目：tgz 装入独立 profile、`--dump-config` 出现 `# == dsh-rpa-poc16`、headless 启动后 `apply()` 执行；**client 条目、插件列表显示、禁用后完全消失**未验证（无 client 构建链、不得改真实 profile） |
+| 2 | native 加载 | **PARTIAL** | `require` 成功：Electron 主进程 7ms / as-Node 6–7ms / Host Node 26 13ms；**事件接收仅注入输入**有证据（Notepad 探针：keydown/keyup 各 6、mousemove 103、mousedown 1）；**真实物理用户输入未测**（归 POC-09） |
+| 3 | 打包分发 | **PARTIAL** | tgz 1255B 装入 profile，`index.mjs` 可解析 `uiohook-napi/dist/index.js`，`cordis.patch.yml` 被组合树识别；asar/干净机器安装/分发源未验（发布阻塞项，按评审不纳入 W1） |
+| 4 | core 可测 | **PASS** | 17/17 断言：名称校验、uuid 身份、路径解析、标题匹配、schema 判定、状态机边 |
+| 5 | 依赖方向 | **PASS** | lib 白名单 lint 零违规；正向对照 `import express` 被抓 |
+| 6 | Host↔Client 通信 | **BLOCKED** | 无 client 构建链；Plan B 见下 |
+| 7 | HUD 独立窗口 | **PARTIAL** | 独立 Electron 内：置顶 `screen-saver`、失焦仍置顶、`focusable:false`、`skipTaskbar`、150% 缩放 bounds 1px 一致、`sandbox/contextIsolation` 下 `require`/`process` 不可见；**DSH 内创建/通信/控制事件过滤/卸载**未验 |
+| 8 | 执行单元候选 | **PASS** | Worker 与 Child 均实现启动/命令/状态/取消/释放（本 POC 的最小接口）：native 加载、起停、terminate/kill 后重启可用；JS 崩溃隔离（Child exit 1，父存活） |
+| 9 | 通信延迟 | **PASS** | 1000 次往返（hrtime 微秒）：Worker mean 42.9 / p50 33.8 / p95 85.3 / p99 168.8 / max 505 µs；Child mean 93.4 / p50 82.5 / p95 174.8 / p99 255.2 / max 533 µs；>20ms 0 次。原「取消命令在延迟下生效」只验到 terminate/kill（6–11ms），注入级取消归 POC-15 |
+| 10 | 紧急停止 | **PARTIAL** | 同步自旋中停止标志 T0→T1 观测 0ms（spin 134ms 退出）；**T2 停止注入、T3 安全释放未测**（无注入），完整紧急停止归 POC-15 |
+| 11 | 崩溃隔离 | **PARTIAL** | JS 异常：Child exit 1、父存活、可重启；**native AV / abort / 栈溢出 / 句柄泄漏**未测 |
+| 12 | 卸载清理 | **NOT TESTED** | 原标准要求 hook 停止、Worker/Child 退出、IPC 监听移除、全局快捷键注销、托盘销毁、HUD 关闭、无残留进程；本轮未做插件卸载/重载。临时文件清理属 POC-02 存储证据，**不能替代**本项 |
+| 13 | 并发启动 | **NOT TESTED** | 仅验「从 bundles 移除后重启无 heartbeat、加回后出现」（组合层）；重复 hook/托盘/僵尸单元未验 |
 
-- **CLI：PASS。** 独立 `DSH_HOME=C:\Users\leo\.dsh-poc16`、独立 profile `poc16`（`dsh --profile poc16 --from-default-profile web` 生成）。把本 POC 打成 tarball 装入该 profile；`dsh --profile poc16 --dump-config` 出现 `# == dsh-rpa-poc16` 条目，`dsh --profile poc16 headless "ok"` 启动后 `apply()` 写出 heartbeat（pid、execPath、versions、config、native 结果）。
-- **桌面端：BLOCKED。** 用户授权明确禁止修改真实 DSH desktop profile，而 `dsh --profile desktop` 被拒（`profile "desktop" is managed exclusively by the Electron application`）；桌面 exe 也不接受 `--user-data-dir`（单实例转发给已在运行的实例后立即退出）。Plan B：在 W1 开发期用 CLI profile 迭代，最终挂载在用户批准后由设置页安装。
-- 依据：`evidence/` 中 dump-config 输出与 heartbeat.json。
+## 3. 关键实测数据
 
-## 2. Electron 主进程与 Node 下 native require — PASS
+- IPC（1000 次，`run-ipc.mjs`，`evidence/ipc-1000.json`）：见第 2 节 #9。
+- 全局 Hook 有界窗口（`run-hook-window.mjs`）：`liveMs=6009`、`stop` 调用返回 6ms、计数全 0（窗口内无输入）。
+- 注入输入接收（Electron-as-Node 探针，Notepad hwnd 25439184）：keydown/keyup 各 6、mousemove 103、mousedown 1；`keychar` 恒 `CHAR_UNDEFINED`（与 ADR-0012 已知事实一致）。
+- HUD（`electron/main.cjs`，独立 electron.exe 44.7.0）：`alwaysOnTop=true`（失焦 400ms 后仍成立）、`focusable=false`、`skipTaskbar=true`、bounds `{1640,922,260,90}`；渲染层 `typeof require === "undefined"`、`require('fs')` 抛 `ReferenceError`。
+- 组合层禁用/启用：`evidence/compose.json`（disabledHeartbeat=false / enabledHeartbeat=true）。
 
-- Electron 主进程：`HUD_RESULT` 中 `nativeInMain.ok=true, requireMs=7`。
-- Electron-as-Node：`requireMs=6–7`，Hook 在 25s 窗口内捕获注入按键 keydown/keyup 各 6（keycode 30/48/46/2 等）、mousemove 103、mousedown 1。
-- 真实 DSH Host（Node 26）：heartbeat 中 `native.ok=true, requireMs=13`，`exports=[EventType,WheelDirection,UiohookKey,uIOhook]`。
-- 纯 Node：Worker 7ms、Child 8ms。
-- 结论：`uiohook-napi@1.5.5` 的 win32-x64 prebuild 在三种 ABI（137/147/149）下均可加载，无源码编译。
+## 4. 四个时间点在 #10 中的位置
 
-## 3. 打包分发 — PARTIAL
+| 时间点 | 定义 | 本轮是否测到 |
+|---|---|---|
+| T0 发出停止指令 | 主线程写入停止标志（`Atomics.store`） | 是（作为起点） |
+| T1 检测到停止信号 | 自旋循环读到标志并退出 | 是：0ms |
+| T2 停止正常注入 | 注入器收到取消、不再产生输入 | 未测（无注入实验） |
+| T3 完成安全释放 | Hook 停止、执行单元退出、资源回收 | 未测 |
 
-- `npm pack` 产出 `dsh-rpa-poc16-0.0.0.tgz`（1255B，含 package.json/index.mjs/cordis.patch.yml），装进隔离 profile 的 pnpm store 成功（1.8s）。
-- 装入后 `index.mjs` 能解析到依赖（`uiohook-napi/dist/index.js`），`cordis.patch.yml` 被组合树识别。
-- 未验证：asar 打包后的路径解析、被其他 bundle 依赖安装、分发源（市场/安装包）。Plan B：W1 用 `dsh plugin add` 的正式路径再验，asar 用 vite/electron-builder 的 `asarUnpack` 规则兜底。
-- 依据：`evidence/units.json` 的 `#3` 条目。
+结论：本轮只证明**取消信号机制**在非协作自旋下有效，不证明完整紧急停止能力。
 
-## 4. 核心单元测试 — PASS
+## 5. Plan B / 移交
 
-覆盖纯函数：名称校验（trim/非法字符/尾点尾空格/超长/保留名按 uuid 身份放行）、uuid 文件身份、路径解析（默认 Documents + 覆盖优先）、窗口标题匹配、schema（v1 ok / v2 too-new / 类型错误 / target 冲突）、状态机（只允许声明边）。
-`17/17` 断言通过（`evidence/units.json`）。
-
-## 5. 依赖 lint — PASS
-
-- 对 `poc/poc-16/lib/*.mjs` 扫描 import/require，白名单外 0 违规；正向对照（写入 `import express`）能被捕获。
-- 依赖声明为 `dependencies`（非 optionalDependencies），符合「native 模块失败要显式暴露」。
-- 未覆盖：真实 Host 代码继承 DSH 依赖树后的完整 lint（W1 接入 `@deepseek-ai/*` 时再跑）。
-- 依据：`evidence/units.json` 的 `#5` 条目。
-
-## 6. Dock↔Host 往返 — BLOCKED
-
-- 需要 client 侧（composer dock/设置页）编译产物，当前工作区没有 DSH client 构建链；按授权也不能装进真实 desktop profile。
-- Plan B：W1 先做 Host 侧 `ctx.remote.commands.execute()` 注册与 tool/service 双入口单测（纯 Node 可跑），UI 往返在 P2 用 DSH client 构建验证；contract 已在 ADR-0008 固定为 request/ack/event 五类。
-
-## 7. HUD 窗口 — PASS（Electron 主进程实测）
-
-`poc/poc-16/electron/main.cjs` 用独立 electron.exe 44.7.0 启动：
-
-- `alwaysOnTop=true`（level `screen-saver`），窗口失焦 400ms 后仍 `visible=true, alwaysOnTop=true`；
-- `focusable=false`、`skipTaskbar=true`、`setPosition` 生效（bounds `{x:1640,y:922,w:260,h:90}`，150% 缩放下 1px 一致）；
-- 渲染进程 `sandbox:true, contextIsolation:true, nodeIntegration:false`：页面内 `typeof require === "undefined"`、`typeof process === "undefined"`、`require('fs')` 抛 `ReferenceError` → 渲染层被完全隔离，HUD 只走 IPC。
-- 残留风险：进程级「快速点 X / 是否挡住任务栏」与真实的 DSH 窗口层级同屏竞争未测（需在真实 profile 做，属 W1 体验验收）。
-
-## 8. Worker/Child Process — PASS
-
-- Worker Thread 与 Child Process 两种执行单元：native 加载、`start/stop`、`terminate/kill` 后重新拉起均成功（重启可用即视为资源释放到可复用）。
-- 崩溃隔离：Child 内 `throw` → 子进程 exit code 1，父进程存活并继续。
-- 取消信号：Worker `terminate()` 6ms；Child `SIGKILL` 9–11ms。
-- 打包后依赖解析：装入 profile 的包能解析 `uiohook-napi`（见 #3，asar 未测）。
-- 依据：`evidence/units.json` 的 `#8/#11` 条目。
-
-## 9. IPC 延迟 — PASS
-
-200 次 ping/pong 往返：Worker p50 0ms / p95 0ms / max 1ms；Child p50 0ms / p95 1ms / max 1ms（均 < 20ms 验收线）。
-注意：本机单机空载；高负载/大消息体积未测，W1 加 64KB payload 场景。
-
-## 10. 自旋时 stop ≤ 100ms — PASS
-
-同步自旋循环（`Atomics.load` 轮询、不交还事件循环）中，主线程置位停止标志后循环 0ms 内观测到（spin 134ms 后退出）。说明「Recording 停止标志」可以覆盖非协作式自旋；Child 路径的强杀兜底见 #11。
-
-## 11. 强杀与进程回收 — PASS
-
-- 自己启动的 heartbeat 子进程 `SIGKILL`：9–11ms 退出，heartbeat 计数不再增长。
-- 父进程存活，可再次拉起（见 #8 重启断言）。
-- 未覆盖：Windows Job Object 级的整树回收（W1 用 `taskkill /T` 或 Job Object 兜底）。
-
-## 12. 临时文件清理 — PASS
-
-原子写留下的 `.tmp-*` 与 0 字节孤立文件被清理（3 个），有效文件保留；POC-02 已验证崩溃后残留可被下次启动的清理逻辑删除。
-
-## 13. 快速禁用/启用 — PARTIAL
-
-- 组合层：从 profile `bundles` 移除本 bundle 后重启 → 无 heartbeat；加回 → heartbeat 出现（`evidence/compose.json`，disabledExit=1/disabledHeartbeat=false，enabledExit=1/enabledHeartbeat=true）。说明禁用/启用只需改 profile 组合并在下次启动生效。
-- UI 层（设置页开关、运行中热停）：未测（依赖 client，#6 同因）。
-
-## 结论与 Plan B
-
-- **能成立**：Electron 主进程项目里加载 native Hook、Host service 常驻、HUD 窗口、Worker/Child 执行单元、IPC 性能、强杀/清理、独立 profile 的挂载与禁用。
-- **仍待验证**：真实 desktop profile 的安装与 UI 开关（#1 桌面半、#6、#13 UI 层）、asar 分发（#3 剩余半）。
-- **建议**：W1 以 CLI profile 为宿主闭环 Host/工具/存储；P2 再拿用户批准在桌面端做安装与 dock 往返验收。上述三项不构成方案否决，但它们是 W1 结束前必须关闭的验收项。
+- #1 client 半、#6、#7 的 DSH 内部分、#12、#13：统一归 POC-06（UI 表面）与 POC-12（崩溃恢复/卸载），在**用户批准桌面 profile 修改**后执行。
+- #2 真实物理输入：POC-09（W1）。
+- #9 注入级取消、#10 T2/T3：POC-15（回放与紧急停止）。
+- #11 native 崩溃：POC-12（watchdog/强杀/恢复）。
+- #3 asar/分发：发布阻塞项，按评审不纳入 W1，若影响执行单元/native 加载再提前验证。
 
 ## 证据清单
 
 | 文件 | 内容 |
 |---|---|
-| `poc/poc-16/evidence/units.json` | 17 条断言详情（#3/#4/#5/#8/#9/#10/#11/#12） |
-| `poc/poc-16/evidence/hook-window.json` | 6s 全局 Hook 窗口、stop 6ms、事件计数 |
-| `poc/poc-16/evidence/compose.json` | 禁用/启用组合效果 |
-| 终端输出 | `HUD_RESULT`（#7）、`HOOK_RESULT`、`UNITS_RESULT` |
+| `evidence/units.json` | #3/#4/#5/#8/#11/#12 断言详情（含 200 次 IPC 初测） |
+| `evidence/ipc-1000.json` | 1000 次 IPC（微秒） |
+| `evidence/hook-window.json` | 6s Hook 窗口与 stop 计时 |
+| `evidence/compose.json` | 组合层禁用/启用 |
+| `poc/poc-16/run-units.mjs`、`run-ipc.mjs`、`run-hook-window.mjs`、`electron/main.cjs` | 可重跑实验代码 |
