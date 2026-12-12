@@ -1,4 +1,4 @@
-# dependencies and downloaded binaries (never commit)
+﻿# dependencies and downloaded binaries (never commit)
 node_modules/
 poc/**/node_modules/
 poc/**/*.tgz
@@ -11,3 +11,7 @@ poc/**/*.zip
 # POC evidence: keep summaries and JSON assertions; drop bulky artifacts
 poc/**/evidence/**/screenshots/
 poc/**/evidence/**/*.png
+
+poc/poc-09/electron-run-*.out
+poc/poc-09/electron-run-*.out.err
+poc/poc-09/*.log
