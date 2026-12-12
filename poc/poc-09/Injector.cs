@@ -130,6 +130,17 @@ static class Injector
         }
     }
 
+    static string HeldKeys()
+    {
+        var sb = new StringBuilder();
+        int n = 0;
+        for (int vk = 8; vk < 255; vk++)
+        {
+            if ((GetAsyncKeyState(vk) & 0x8000) != 0) { if (n++ > 0) sb.Append(","); sb.Append(vk); }
+        }
+        return sb.ToString();
+    }
+
     static void Bump(Dictionary<string, int> counts, string k)
     {
         int v = 0;
@@ -144,7 +155,8 @@ static class Injector
         var hwnd = new IntPtr(long.Parse(args[1], CultureInfo.InvariantCulture));
         var counts = new Dictionary<string, int>();
 
-        if (!FocusEnsure(hwnd)) { Console.WriteLine("RESULT requested=0 accepted=0 aborted=1 reason=foreground-mismatch"); return 3; }
+        string preheld = HeldKeys();
+        if (!FocusEnsure(hwnd)) { Console.WriteLine("RESULT requested=0 accepted=0 aborted=1 reason=foreground-mismatch preheld=" + preheld); return 3; }
 
         int requested = 0, accepted = 0;
         string reason = "";
@@ -183,10 +195,20 @@ static class Injector
                 default: continue;
             }
             requested++;
-            if (Environment.GetEnvironmentVariable("POC09_API") == "kbd") { InjectFallback(ref inputs[0], kind); accepted++; } else accepted += (int)SendInput(1, inputs, Marshal.SizeOf(typeof(INPUT)));
+            if (Environment.GetEnvironmentVariable("POC09_API") == "kbd") { InjectFallback(ref inputs[0], kind); accepted++; }
+            else if (Environment.GetEnvironmentVariable("POC09_APIMS") == "1")
+            {
+                long t0 = Stopwatch.GetTimestamp();
+                int ok = (int)SendInput(1, inputs, Marshal.SizeOf(typeof(INPUT)));
+                double api = (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency;
+                Console.Error.WriteLine("API " + requested + " " + api.ToString("F3", CultureInfo.InvariantCulture));
+                accepted += ok;
+            }
+            else accepted += (int)SendInput(1, inputs, Marshal.SizeOf(typeof(INPUT)));
             if (Environment.GetEnvironmentVariable("POC09_TRACE") == "1") Console.Error.WriteLine("EVT " + requested + " " + sw.Elapsed.TotalMilliseconds.ToString("F1"));
         }
         sw.Stop();
+        string postheld = HeldKeys();
         var per = new StringBuilder();
         foreach (var kv in counts) per.Append(kv.Key).Append(':').Append(kv.Value).Append(',');
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture,

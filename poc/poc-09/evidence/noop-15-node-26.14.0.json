@@ -1,0 +1,82 @@
+{
+  "scenario": "noop:15",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T01-19-36-999Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-19-36-999Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 0,
+  "noop": true,
+  "seconds": 15,
+  "idleMsBeforeStart": 14984,
+  "externalEvents": 1,
+  "inj": {
+    "requested": 0,
+    "accepted": 0,
+    "per": {},
+    "aborted": 0,
+    "reason": "no-inject",
+    "elapsedMs": 15000,
+    "hz": 0
+  },
+  "events": {
+    "captured": 1,
+    "stored": 1,
+    "bytes": 117,
+    "perType": {
+      "MOUSE_MOVE": 1
+    },
+    "perSecondMean": 1,
+    "perSecondPeak": 1,
+    "integrity": [
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 0,
+        "captured": 1,
+        "diff": -1,
+        "category": "extra-captured"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 117
+  },
+  "mem": {
+    "samples": 16,
+    "cpuPercent": {
+      "mean": 0.2,
+      "p95": 1.59,
+      "peak": 1.59
+    },
+    "rss": {
+      "start": 65150976,
+      "end": 65294336,
+      "peak": 65294336,
+      "delta": 143360
+    },
+    "heap": {
+      "start": 5569688,
+      "end": 5637464,
+      "peak": 5637464
+    },
+    "postStop": {
+      "rss": 65294336
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 15.33,
+  "finishedAt": "2026-12-12T01:19:52.942Z"
+}

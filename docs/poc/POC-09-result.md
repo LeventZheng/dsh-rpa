@@ -1,6 +1,6 @@
 # POC-09 结果：采集完整性、吞吐、体积与长稳
 
-- **状态**: 部分通过（PASS 5 / PARTIAL 3 / FAIL 1 / NOT TESTED 4 / PENDING-USER 2）
+- **状态**: 部分通过（PASS 5 / PARTIAL 3 / FAIL 1 / NOT TESTED 4 / PENDING-USER 2）；2026-12-12 补充实验见 §9（synthetic 管线压测、2 Hz 键盘完整性通过，FAIL 保留）
 - **日期**: 2026-12-12
 - **关联**: ADR-0006（事件流协议）、`docs/poc/POC-09-plan.md`
 - **实验代码**: `poc/poc-09/`（`Injector.cs`/`inject.exe`、`core.cjs`、`run.mjs`、`summarize.mjs`、`focus.ps1`、`find-window.ps1`）
@@ -83,7 +83,7 @@
 - 每个键盘事件（`KEY_DOWN` 或 `KEY_UP`）的 `SendInput` 调用耗时 **309–315 ms**，与目标无关：Notepad（新建/旧窗）、Notepad++、F1 功能键、字母键均相同；改用 `keybd_event` 亦然。鼠标不受影响（点击 86 ev/s、滚轮 837 ev/s、移动 553–756 ev/s）。
 - 结果：键盘注入上限约 **3.2 ev/s**，计划中的 30 ms 键间隔实际变成 ~315 ms，键盘高频（>3Hz）测试无法在本机通过 OS 注入完成。
 - 根因未定位到本项目代码：注入器是最小 C#，无钩子、无 IME 干预；怀疑本机存在第三方全局输入过滤/钩子链（系统未列出自装键盘过滤驱动），**记录为环境约束，不据此修改产品语义**。
-- 影响：`type`/`keymix` 的完整性仍有效（46/46、26/26），但「键盘高吞吐」「键鼠混合 1000Hz」只能标记 FAIL + Plan B（§7）。
+- 影响：`type`/`keymix` 的完整性仍有效（46/46、26/26），但「键盘高吞吐」「键鼠混合 1000Hz」只能标记 FAIL + Plan B（§7）。§9.1 已把阻塞定位到 **SendInput 调用内部**（API 耗时占 99.9%），非注入器调度或 Hook 回调。
 
 ### 5.2 采集侧无丢失迹象
 高频鼠标场景中 `Captured` 与 `Accepted` 完全对齐（3000/3000、6000/6000），JSONL 条数等于 captured（`stored=captured`），`order.nonMonotonic=0`、`duplicateTimestamps=0`（rel 精度 0.01 ms，≤866 ev/s 不产生重复时间戳）。拖拽序列完整：`MOVE→DOWN→30×MOVE→UP`，x 单调 600→780，无中间丢步。
@@ -141,3 +141,61 @@ node poc\poc-09\summarize.mjs   # 汇总 evidence/*.json
 ```
 
 结果写到 `poc/poc-09/evidence/<scenario>-<runtime>.json`；原始事件 JSONL 在 `%TEMP%\dsh-rpa-poc09-<runId>\events-*.jsonl`（不入库）。
+
+---
+
+## 9. 补充实验：限速定位、synthetic 压测与 1–3 Hz 完整性（2026-12-12，用户授权）
+
+本节不改变 §6 中键盘高频注入 FAIL 的判定；synthetic 结果单列，**不得与 OS Hook 采集性能等同**。
+
+### 9.1 注入耗时落在哪里：SendInput 调用内部
+
+注入器只对 `SendInput()` 单次调用计时（QueryPerformanceCounter），2 Hz / 20 键、双运行时各 40 次：
+
+| 运行时 | mean | p95 | max |
+| --- | --- | --- | --- |
+| Node 26.14.0 | 309.55 ms | 312.0 ms | 313.9 ms |
+| Electron 44.7.0 | 310.07 ms | 320.2 ms | 320.9 ms |
+
+端到端约 309.7 ms/事件，其中 API 调用内占 **99.9%** → 阻塞发生在 **SendInput 系统调用内部**，不在注入器调度、不在 pacing 循环、也不在 Hook 回调（回调侧 CPU 峰值 1.6%）。此前 `keybd_event` 同样 ~310 ms，排除 SendInput 专用路径。根因仍未定位（假设：系统级输入过滤/驱动链），按约束不卸载、禁用或修改任何现有软件。
+
+### 9.2 synthetic 管线压测（直接调用采集处理器，不经 OS Hook）
+
+10 秒持续馈入、无注入、无目标窗口：
+
+| 运行时 | 目标 Hz | achieved Hz | stored | B/事件 | handler mean / p99 | 写流 backlog 峰值 | CPU 峰值 | RSS start→end | heap 峰值 | External 峰值 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Node 26.14.0 | 5000 | 4943.8 | 50000 | 103.6 | 2.16 / 32.4 µs | 2.1 KB | 115.6% | 63.3→104.6 MB | 27.9 MB | 4.2 MB |
+| Node 26.14.0 | 20000 | 19541.2 | 200000 | 104.2 | 1.08 / 22.1 µs | 15.7 KB | 122.0% | 63.2→142.3 MB | 56.0 MB | 5.5 MB |
+| Electron 44.7.0 | 5000 | 4940.0 | 50000 | 103.6 | 2.29 / 51.4 µs | 4.2 KB | 109.4% | 40.0→74.3 MB | 15.1 MB | 7.4 MB |
+| Electron 44.7.0 | 20000 | 19617.5 | 200000 | 104.2 | 0.91 / 13.6 µs | 8.5 KB | 111.9% | 40.1→108.6 MB | 45.6 MB | 8.4 MB |
+
+- 200k 事件全部落盘，`storedLines == fed`，无丢失、无乱序；处理器单事件 0.9–2.3 µs，写流 backlog 峰值 ≤16 KB（无失控堆积）。
+- CPU 峰值 109–122%：单线程馈入饱和带来的上限，不是真实 Hook 的常态。
+- RSS/heap 增长来自 `events` 数组保留全部事件（heap 峰值 13.4–56 MB），不是泄漏；长录制是否分段落盘属 W2 产品决策，本轮未改。
+- 结论（仅限管线）：采集处理 + JSONL 落盘能力 **≥19.6k ev/s**；真实 OS Hook 的吞吐上限仍以 §2/§4 的注入实测为准。
+
+### 9.3 1–3 Hz 键盘注入基础完整性 + Down/Up 未配对复测
+
+`kbdrate:2:20`（20 次按键、2 Hz，Requested/Accepted/Captured/Stored 分列）：
+
+| 运行时 | Requested | Accepted | Captured | Stored | preheld | postheld | pairing | 顺序 nonMonotonic |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Node 26.14.0（首次） | 40 | 40 | 42 | 42 | 空 | 空 | 21 对 / 未配对 0 | 0 |
+| Node 26.14.0（复测） | 40 | 40 | 40 | 40 | 空 | 空 | 20 对 / 未配对 0 | 0 |
+| Electron 44.7.0 | 40 | 40 | 40 | 40 | 空 | 空 | 20 对 / 未配对 0 | 0 |
+
+- 首次多出的 2 个事件：零注入对照 `noop:15`（15 秒）在同一窗口只捕获 **1 个 MOUSE_MOVE**（真实外部输入），量级与「+2 事件」一致 → 判定为外部真实输入混入，不是截断、不是开始前已按下、不是结束未释放（preheld/postheld 均空）。
+- 因此 keymix/replay 曾出现的 1 个未配对事件，归为**未知差异（外部输入）**：不认定为采集完整性问题，也不据此宣称高频键盘采集通过。
+- 该 2 Hz 结果只用于「基础事件完整性」，不作为键盘性能最终标准；键盘高频仍为 FAIL（§5.1）。
+
+### 9.4 状态修订
+
+- FAIL 1（键盘高频注入）**保留**，不因 synthetic 或 2 Hz 结果改判。
+- 新增通过项：synthetic 管线压测（标记 synthetic）、2 Hz 键盘基础完整性（标记「非最终性能标准」）。
+- 仍 PENDING-USER：10/30 分钟长稳（Node + Electron）、Phase B 物理输入。
+
+### 9.5 证据与复现
+
+- `poc/poc-09/evidence/synthetic-{5000,20000}-10-{node-26.14.0,electron-44.7.0}.json`、`synthetic-20000-5-node-26.14.0.json`、`kbdrate-2-20-{node-26.14.0,electron-44.7.0}.json`、`noop-15-node-26.14.0.json`
+- `node run.mjs --scenario synthetic:20000:10`；`node run.mjs --scenario kbdrate:2:20 --hwnd <hwnd>`；`node run.mjs --scenario noop:15`（Electron 加 `ELECTRON_RUN_AS_NODE=1`）

@@ -35,3 +35,9 @@
 - 时钟：进程内 wall 偏移 +120s/−180s 下 rel 单调、顺序不变、wall 如实记录；真实系统时钟与休眠唤醒未测。
 - 体积推算（120 B/事件，非实测）：32 ev/s→1min 230 KB/10min 2.3 MB/30min 6.9 MB；1000 ev/s→1min 7.2 MB/10min 72 MB/30min 216 MB。
 - 未决：30 分钟连续录制未跑（需无操作窗口）；键盘注入被本机环境限速 ~3.2 ev/s（见 POC-09-result §5.1、§7）。
+
+### 补充实验（2026-12-12，用户授权，详情见 POC-09-result §9）
+
+- synthetic 管线压测（**合成事件直接调用采集处理器，不经 OS Hook**，单列不混同）：20000 Hz 目标下 achieved 19541–19618 ev/s，20 万事件全部落盘、行数等于事件数、无乱序；处理器 0.9–2.3 µs/事件（p99 13.6–51.4 µs）；写流 backlog 峰值 ≤16 KB；CPU 峰值 109–122%（单线程饱和）；RSS 增长来自 events 数组保留（heap 峰值 13.4–56 MB），非泄漏。结论仅限采集管线处理/落盘上限。
+- 1–3 Hz 键盘注入基础完整性：2 Hz × 20 键双运行时 Requested=Accepted=Captured=Stored=40（Node 首次 42 系外部真实输入混入，经 `noop:15` 对照 1 个外部事件证实；复测 40/40），preheld/postheld 均空，Down/Up 配对未配对 0，顺序 nonMonotonic=0。**不作为键盘性能最终标准**。
+- 键盘高频注入 FAIL 保留，不因上述两项改判；限速根因定位为 **SendInput 调用内部阻塞 ~309.5 ms/次**（占端到端 99.9%），已登记为 POC-15 风险 #14（docs/poc/POC-15-replay-engine.md）。
