@@ -30,3 +30,5 @@
 ## 产出物
 
 `docs/poc/POC-13-result.md`：11 项结论 + 「Normalizer 是否足以替代 fork」的结论 + 各布局实测表；回写 ADR-0012。
+
+> 详细实验方案：`docs/poc/POC-13-plan.md`（W2，2026-12-12，待批准）。

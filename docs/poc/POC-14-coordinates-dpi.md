@@ -26,3 +26,5 @@
 ## 产出物
 
 `docs/poc/POC-14-result.md`：8 项结论 + 每种缩放/布局的实测偏差表 + `CoordinateMapper` 的公式与边界条件说明；回写 ADR-0012。
+
+> 详细实验方案：`docs/poc/POC-14-plan.md`（W2，2026-12-12，待批准）。
