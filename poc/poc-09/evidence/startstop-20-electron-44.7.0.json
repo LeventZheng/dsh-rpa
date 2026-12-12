@@ -1,0 +1,285 @@
+{
+  "scenario": "startstop:20",
+  "runtime": "electron-44.7.0",
+  "nodeModulesAbi": "149",
+  "runId": "2026-12-12T01-00-56-317Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-00-56-317Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "n": 20,
+  "rounds": [
+    {
+      "i": 0,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 115,
+      "counts": {
+        "MOUSE_DOWN": 2,
+        "MOUSE_UP": 2,
+        "MOUSE_CLICK": 2,
+        "MOUSE_MOVE": 105,
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 1,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 2,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 3,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 4,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 5,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 6,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 7,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 8,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 9,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 10,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 11,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 12,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 13,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 14,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 15,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 16,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 17,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 18,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    },
+    {
+      "i": 19,
+      "requested": 4,
+      "accepted": 4,
+      "captured": 4,
+      "counts": {
+        "KEY_DOWN": 2,
+        "KEY_UP": 2
+      },
+      "exitCode": 0,
+      "abortedReason": "none",
+      "lateAfterStop": 0
+    }
+  ],
+  "lateTotal": 0,
+  "roundsOk": 20,
+  "restartMs": {
+    "p50": 1833.72,
+    "p95": 2553.11,
+    "max": 2553.11
+  },
+  "rssDelta": 5947392,
+  "finishedAt": "2026-12-12T01:01:39.967Z"
+}

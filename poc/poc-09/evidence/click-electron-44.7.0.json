@@ -1,0 +1,114 @@
+{
+  "scenario": "click",
+  "runtime": "electron-44.7.0",
+  "nodeModulesAbi": "149",
+  "runId": "2026-12-12T01-00-13-586Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-00-13-586Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "injectMs": 1479.72,
+  "foregroundOkBeforeStart": true,
+  "focusOut": "IDLE=5906\r\nRESULT ok mode=1",
+  "idleMs": 5328,
+  "storeBytes": 1848,
+  "inj": {
+    "requested": 15,
+    "accepted": 15,
+    "per": {
+      "MOVE": 5,
+      "MOUSEDOWN": 5,
+      "MOUSEUP": 5
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 1213.1,
+    "hz": 12.37,
+    "exitCode": 0,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-00-13-586Z\\plan-lyd9yqi6gch.txt",
+    "planLines": 15
+  },
+  "events": {
+    "captured": 16,
+    "stored": 16,
+    "bytes": 1848,
+    "perType": {
+      "MOUSE_MOVE": 1,
+      "MOUSE_DOWN": 5,
+      "MOUSE_UP": 5,
+      "MOUSE_CLICK": 5
+    },
+    "perSecondMean": 8,
+    "perSecondPeak": 9,
+    "integrity": [
+      {
+        "type": "MOUSE_DOWN",
+        "requested": 5,
+        "captured": 5,
+        "diff": 0,
+        "category": "ok"
+      },
+      {
+        "type": "MOUSE_UP",
+        "requested": 5,
+        "captured": 5,
+        "diff": 0,
+        "category": "ok"
+      },
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 5,
+        "captured": 1,
+        "diff": 4,
+        "category": "possible-os-merge-or-loss"
+      },
+      {
+        "type": "MOUSE_CLICK",
+        "requested": 0,
+        "captured": 5,
+        "diff": -5,
+        "category": "extra-captured"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 5,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 115.5
+  },
+  "mem": {
+    "samples": 3,
+    "cpuPercent": {
+      "mean": 0,
+      "p95": 0,
+      "peak": 0
+    },
+    "rss": {
+      "start": 42594304,
+      "end": 43618304,
+      "peak": 43626496,
+      "delta": 1024000
+    },
+    "heap": {
+      "start": 3506828,
+      "end": 3121720,
+      "peak": 3506828
+    },
+    "postStop": {
+      "rss": 43618304
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 2.3,
+  "finishedAt": "2026-12-12T01:00:20.924Z"
+}

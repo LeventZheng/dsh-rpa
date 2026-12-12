@@ -1,0 +1,88 @@
+{
+  "scenario": "wheel",
+  "runtime": "electron-44.7.0",
+  "nodeModulesAbi": "149",
+  "runId": "2026-12-12T01-00-21-031Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-00-21-031Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "injectMs": 1623.09,
+  "foregroundOkBeforeStart": true,
+  "focusOut": "IDLE=6453\r\nRESULT ok-click mode=1",
+  "idleMs": 5875,
+  "storeBytes": 1256,
+  "inj": {
+    "requested": 10,
+    "accepted": 10,
+    "per": {
+      "WHEEL": 10
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 1353.3,
+    "hz": 7.39,
+    "exitCode": 0,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-00-21-031Z\\plan-l9bulea3vrf.txt",
+    "planLines": 10
+  },
+  "events": {
+    "captured": 10,
+    "stored": 10,
+    "bytes": 1256,
+    "perType": {
+      "MOUSE_WHEEL": 10
+    },
+    "perSecondMean": 5,
+    "perSecondPeak": 7,
+    "integrity": [
+      {
+        "type": "MOUSE_WHEEL",
+        "requested": 10,
+        "captured": 10,
+        "diff": 0,
+        "category": "ok"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 125.6
+  },
+  "mem": {
+    "samples": 4,
+    "cpuPercent": {
+      "mean": 0.53,
+      "p95": 1.59,
+      "peak": 1.59
+    },
+    "rss": {
+      "start": 43405312,
+      "end": 43773952,
+      "peak": 43778048,
+      "delta": 368640
+    },
+    "heap": {
+      "start": 3022420,
+      "end": 3168884,
+      "peak": 3616948
+    },
+    "postStop": {
+      "rss": 43773952
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 2.45,
+  "finishedAt": "2026-12-12T01:00:30.731Z"
+}

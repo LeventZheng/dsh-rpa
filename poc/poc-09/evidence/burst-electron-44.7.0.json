@@ -1,0 +1,89 @@
+{
+  "scenario": "burst",
+  "runtime": "electron-44.7.0",
+  "nodeModulesAbi": "149",
+  "runId": "2026-12-12T01-06-00-197Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-06-00-197Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "n": 500,
+  "injectMs": 1114.61,
+  "foregroundOkBeforeStart": true,
+  "focusOut": "IDLE=6813\r\nRESULT ok mode=1",
+  "idleMs": 6219,
+  "storeBytes": 58571,
+  "inj": {
+    "requested": 500,
+    "accepted": 500,
+    "per": {
+      "MOVE": 500
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 844.4,
+    "hz": 592.17,
+    "exitCode": 0,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-06-00-197Z\\plan-8nclwtwpeh9.txt",
+    "planLines": 500
+  },
+  "events": {
+    "captured": 500,
+    "stored": 500,
+    "bytes": 58571,
+    "perType": {
+      "MOUSE_MOVE": 500
+    },
+    "perSecondMean": 250,
+    "perSecondPeak": 256,
+    "integrity": [
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 500,
+        "captured": 500,
+        "diff": 0,
+        "category": "ok"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 117.14
+  },
+  "mem": {
+    "samples": 3,
+    "cpuPercent": {
+      "mean": 7.05,
+      "p95": 14.1,
+      "peak": 14.1
+    },
+    "rss": {
+      "start": 46170112,
+      "end": 48050176,
+      "peak": 48050176,
+      "delta": 1880064
+    },
+    "heap": {
+      "start": 3059960,
+      "end": 3486028,
+      "peak": 3486028
+    },
+    "postStop": {
+      "rss": 48050176
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 2.23,
+  "finishedAt": "2026-12-12T01:06:07.467Z"
+}

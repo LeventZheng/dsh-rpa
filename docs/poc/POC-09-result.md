@@ -1,0 +1,143 @@
+# POC-09 结果：采集完整性、吞吐、体积与长稳
+
+- **状态**: 部分通过（PASS 5 / PARTIAL 3 / FAIL 1 / NOT TESTED 4 / PENDING-USER 2）
+- **日期**: 2026-12-12
+- **关联**: ADR-0006（事件流协议）、`docs/poc/POC-09-plan.md`
+- **实验代码**: `poc/poc-09/`（`Injector.cs`/`inject.exe`、`core.cjs`、`run.mjs`、`summarize.mjs`、`focus.ps1`、`find-window.ps1`）
+- **证据**: `poc/poc-09/evidence/*.json`（原始 JSONL 在 `%TEMP%\dsh-rpa-poc09-<ts>\`，体积大不提交）
+
+## 1. 环境与方法
+
+| 项 | 值 |
+|---|---|
+| 系统 | Windows 11 build 26200（Asia/Shanghai） |
+| 运行时 A | Node 26.14.0，N-API `modules=147` |
+| 运行时 B | Electron 44.7.0（`ELECTRON_RUN_AS_NODE=1`），`modules=149` |
+| 采集库 | `uiohook-napi@1.5.5`（复用 `poc/poc-16/node_modules`，N-API prebuild，无编译） |
+| 注入器 | 自写 C# `SendInput`（`.NET Framework 4.8 csc`，x64） |
+| 测试目标 | Notepad `hwnd=90049562`（标题「无标题 - Notepad」），专用测试窗口 |
+| 隔离 | 数据目录 `%TEMP%\dsh-rpa-poc09-<runId>`；未改真实 DSH profile/Home |
+
+方法要点（与方案一致）：
+
+1. 每个场景先过 **空闲闸门**（`GetLastInputInfo`，需连续 5s 无真实输入，最长等 180s），再 `AttachThreadInput`+`SetWindowPos(TOPMOST)` 把测试窗口钉到前台（`focus.ps1` 只用 `SetForegroundWindow` 会被拒，实际生效的是 C# `ForceForeground`）。
+2. **采集在窗口就绪之后才启动**，注入结束再等 0.5s 收尾，避免把空闲等待期的真实输入算进统计。
+3. 注入器 precheck 前台窗口，不符则**不发任何事件**；每 200 个事件复检前台，窗口被切走立即中止（`reason=target-window-changed`）；`Esc` 为人工紧急停止。
+4. 完整性按类型分组：`Requested`（注入计划条数）、`Accepted`（`SendInput` 返回的已插入 INPUT 数之和）、`Captured`（uiohook `input` 回调数）、`Stored`（JSONL 落盘条数），不把调用次数当事件数。
+5. 两个运行时各跑一遍，结果分表，不合并。
+
+## 2. 结果总表（Node 26.14.0 / Electron 44.7.0）
+
+| runtime | scenario | inj req/acc | inj Hz | captured | keys | moves | clicks | wheel | bytes/ev | peak/s | order(nm/oc/dup) | pair | rssΔKB | heapΔKB | cpu mean/p95/peak % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| node-26.14.0 | type | 46/46 | 3 | 46 | 46 | 0 | 0 | 0 | 137.9 | 4 | 0/0/0 | 23k/0m d0/u0 | 508 | 260 | 0/0/0 |
+| node-26.14.0 | keymix | 26/26 | 3 | 26 | 26 | 0 | 0 | 0 | 137.3 | 4 | 0/0/0 | 12k/0m d1/u1 | 396 | 206 | 0.18/1.59/1.59 |
+| node-26.14.0 | click | 15/15 | 12 | 16 | 0 | 1 | 10 | 0 | 115.6 | 9 | 0/0/0 | 0k/5m d0/u0 | 616 | 176 | 0.8/1.6/1.6 |
+| node-26.14.0 | wheel | 10/10 | 7 | 10 | 0 | 0 | 0 | 10 | 125.8 | 7 | 0/0/0 | 0k/0m d0/u0 | 236 | 162 | 0/0/0 |
+| node-26.14.0 | drag | 33/33 | 51 | 33 | 0 | 31 | 2 | 0 | 115.8 | 17 | 0/0/0 | 0k/1m d0/u0 | 252 | 207 | 0.8/1.59/1.59 |
+| node-26.14.0 | move:100:10 | 1000/1000 | 100 | 1000 | 0 | 1000 | 0 | 0 | 117.8 | 102 | 0/0/0 | 0k/0m d0/u0 | 1060 | 844 | 2.08/6.28/6.28 |
+| node-26.14.0 | move:1000:3 | 3000/3000 | **756** | 3066 | 0 | 3064 | 2 | 0 | 118.4 | **866** | 0/0/0 | 0k/1m d0/u0 | 2816 | 823 | 10.13/18.81/18.81 |
+| node-26.14.0 | move:2000:3 | 6000/6000 | 553 | 6000 | 0 | 6000 | 0 | 0 | 118.8 | 658 | 0/0/0 | 0k/0m d0/u0 | 3720 | 1932 | 7.57/14.1/14.1 |
+| node-26.14.0 | burst(500) | 500/500 | 604 | 500 | 0 | 500 | 0 | 0 | 117.1 | 604 | 0/0/**0** | 0k/0m d0/u0 | - | - | - |
+| node-26.14.0 | clock | 6/6 | 3 | 12 | 12 | 0 | 0 | 0 | 137.0 | 4 | 0/0/0 | 6k/0m d0/u0 | - | - | - |
+| node-26.14.0 | replay | 46/46 | 3 | 46 | 46 | 0 | 0 | 0 | 138.4 | 4 | 0/0/0 | 22k/0m d1/u1 | - | - | - |
+| node-26.14.0 | long:1 | 1200/1200 | 32.3 | 1200 | 75 | 1125 | 0 | 0 | 120.6 | 428 | 0/0/0 | 0k/0m d0/u0 | -134 | -40 | 0.8/7.9/10.83 |
+| electron-44.7.0 | type | 46/46 | 3 | 46 | 46 | 0 | 0 | 0 | 137.9 | 4 | 0/0/0 | 23k/0m d0/u0 | 1284 | -280 | 0.49/3.1/3.1 |
+| electron-44.7.0 | keymix | 26/26 | 3 | 26 | 26 | 0 | 0 | 0 | 137.3 | 4 | 0/0/0 | 12k/0m d1/u1 | 372 | -316 | 0.18/1.59/1.59 |
+| electron-44.7.0 | click | 15/15 | 12 | 16 | 0 | 1 | 10 | 0 | 115.5 | 9 | 0/0/0 | 0k/5m d0/u0 | 1000 | -376 | 0/0/0 |
+| electron-44.7.0 | wheel | 10/10 | 7 | 10 | 0 | 0 | 0 | 10 | 125.6 | 7 | 0/0/0 | 0k/0m d0/u0 | 360 | 143 | 0.53/1.59/1.59 |
+| electron-44.7.0 | drag | 33/33 | 51 | 33 | 0 | 31 | 2 | 0 | 115.9 | 17 | 0/0/0 | 0k/1m d0/u0 | 332 | 176 | 4.02/4.75/4.75 |
+| electron-44.7.0 | move:1000:3 | 3000/3000 | 540 | 3000 | 0 | 3000 | 0 | 0 | 118.4 | 621 | 0/0/0 | 0k/0m d0/u0 | 3340 | 501 | 6.46/12.34/12.34 |
+| electron-44.7.0 | move:2000:3 | 6000/6000 | 583 | 6000 | 0 | 6000 | 0 | 0 | 118.8 | 676 | 0/0/0 | 0k/0m d0/u0 | 2372 | 985 | 9.35/20.16/20.16 |
+| electron-44.7.0 | burst(500) | 500/500 | 592 | 500 | 0 | 500 | 0 | 0 | 117.1 | 592 | 0/0/0 | 0k/0m d0/u0 | - | - | - |
+| electron-44.7.0 | clock | 6/6 | 3 | 12 | 12 | 0 | 0 | 0 | 137.0 | 4 | 0/0/0 | 6k/0m d0/u0 | - | - | - |
+| electron-44.7.0 | replay | 46/46 | 3 | 46 | 46 | 0 | 0 | 0 | 138.4 | 4 | 0/0/0 | 22k/0m d1/u1 | - | - | - |
+| electron-44.7.0 | long:1 | 1200/1200 | 32.3 | 1200 | 75 | 1125 | 0 | 0 | 120.6 | 444 | 0/0/0 | 0k/0m d0/u0 | 1565 | 197 | 0.84/1.6/21.9 |
+
+说明：`captured > requested` 的差额是注入前的 `focus-click`（1 个 MOUSE_MOVE + 1 个 DOWN/UP 对）或用户真实桌面输入（用户在场时出现过 MOUSE_MOVE 串扰，见 §5.4）。`d1/u1` 见 §5.4。
+
+## 3. 体积与吞吐
+
+- **单事件体积**（JSONL，含 seq/rel/type/wall/坐标或键码）：鼠标移动 117–119 B，点击 115–116 B，滚轮 126 B，键盘 137–138 B，混合长跑 120.6 B。取 **120 B/事件** 作 ADR-0006 阈值依据。
+- **实测（40s 长跑）**：1200 事件 / 144.7 KB / 平均 31.6 ev/s、峰值 428–444 ev/s；RSS 平稳（Node 66.5→66.4 MB，Electron 48.4→49.9 MB），heap 变化 <0.2 MB。
+- **实测吞吐上限**：注入侧最高 756 Hz（Node）/583 Hz（Electron），2000 Hz 计划实际注入 553/583 Hz；**采集侧全部接住**（3000/3000、6000/6000、burst 500/500），峰值 866 ev/s。因此「采集吞吐」瓶颈在注入器（`SendInput` 每次调用约 1.3–1.8 ms），不在采集/落盘。
+- **推算体积**（120 B/事件，非实测）：
+
+| 速率 | 1 分钟 | 10 分钟 | 30 分钟 |
+|---|---|---|---|
+| 32 ev/s（实测均值） | 230 KB | 2.3 MB | 6.9 MB |
+| 100 ev/s | 720 KB | 7.2 MB | 21.6 MB |
+| 1000 ev/s（连续高速鼠标） | 7.2 MB | 72 MB | 216 MB |
+
+> ADR-0006 建议：MVP 阈值取「单文件 50 MB 提示、200 MB 强提示」区间内，具体由 W2 回放引擎实测后定；当前数据不足以定精确阈值（NOT TESTED 项见 §6）。
+
+## 4. 长稳与启停
+
+- **启停 20 轮**（两运行时各 20 轮）：20/20 轮有事件、0 次停止后继续收到事件（`lateAfterStop=0`）、0 次启动/停止异常；重启耗时 p50 1.83s、p95 1.88s / 2.55s、max 2.55s（含每轮 0.55s 固定 sleep 与打字注入）。
+- **RSS 变化**：Node +3.7 MB、Electron +5.9 MB（20 轮），heap 无单调增长证据；未强制 GC（未用 `--expose-gc`），**不能据此断言无泄漏**，只可断言「未观察到异常增长」。
+- **长时间连续录制**：`long:1` 实际 39.4s / 1200 事件，RSS/heap 平稳；**10 分钟与 30 分钟未跑成**——`long:10` 在 37.2s 因前台窗口被用户切走而按安全规则中止（`target-window-changed`），属预期保护而非故障。需一段 10 分钟无操作窗口才能完成（见 §6 PENDING-USER）。
+
+## 5. 关键发现
+
+### 5.1 键盘注入被本机环境限速（重要）
+- 每个键盘事件（`KEY_DOWN` 或 `KEY_UP`）的 `SendInput` 调用耗时 **309–315 ms**，与目标无关：Notepad（新建/旧窗）、Notepad++、F1 功能键、字母键均相同；改用 `keybd_event` 亦然。鼠标不受影响（点击 86 ev/s、滚轮 837 ev/s、移动 553–756 ev/s）。
+- 结果：键盘注入上限约 **3.2 ev/s**，计划中的 30 ms 键间隔实际变成 ~315 ms，键盘高频（>3Hz）测试无法在本机通过 OS 注入完成。
+- 根因未定位到本项目代码：注入器是最小 C#，无钩子、无 IME 干预；怀疑本机存在第三方全局输入过滤/钩子链（系统未列出自装键盘过滤驱动），**记录为环境约束，不据此修改产品语义**。
+- 影响：`type`/`keymix` 的完整性仍有效（46/46、26/26），但「键盘高吞吐」「键鼠混合 1000Hz」只能标记 FAIL + Plan B（§7）。
+
+### 5.2 采集侧无丢失迹象
+高频鼠标场景中 `Captured` 与 `Accepted` 完全对齐（3000/3000、6000/6000），JSONL 条数等于 captured（`stored=captured`），`order.nonMonotonic=0`、`duplicateTimestamps=0`（rel 精度 0.01 ms，≤866 ev/s 不产生重复时间戳）。拖拽序列完整：`MOVE→DOWN→30×MOVE→UP`，x 单调 600→780，无中间丢步。
+
+### 5.3 时钟跳变
+在采集进程内把 `Date.now` 先后偏移 +120s / −180s 后注入：事件 `rel` 严格单调（570.6→4250.8 ms），`order` 三计数全 0；`wall` 字段如实记录了跳变（后段 wall 与真实相差约 −300s）。**未测**：真实系统时间调整、休眠唤醒（NOT TESTED）。
+
+### 5.4 串扰与「未知差异」
+- 首轮 `type`（未加空闲闸门时）captured 163 vs requested 46：用户在桌面移动鼠标（112 个 MOUSE_MOVE）被如实采集。加闸门+前置 focus 后降为 46/46。
+- `keymix` 与 `replay` 出现 `keyUnmatchedDown=1 / keyUnmatchedUp=1`：注入计划是 Shift↓ + 字母 + Shift↑，配对应为 12 对；多出的 1 个 down 与 1 个 up 无法与计划对齐，按需求归为**未知差异**（用户真实桌面输入或注入时序插入），未认定为 uiohook 丢包。
+- `click` 场景多 1 个 MOUSE_MOVE + 1 对 DOWN/UP：注入器 focus 点击所致，计划外差异，已记录。
+
+## 6. 逐项验收（对照 POC-09 方案 7 项）
+
+| # | 验收项 | 结论 | 证据 |
+|---|---|---|---|
+| 1 | 采集吞吐/频率上限 | **PASS（注入侧受限）**：采集接住全部注入（≤756 Hz / 峰值 866 ev/s），未测出采集上限 | move:1000/2000、burst |
+| 2 | 内存占用 | **PASS**：40s 与 20 轮启停 RSS 平稳；未强制 GC，仅「未观察异常增长」 | long:1、startstop |
+| 3 | 体积阈值 | **PARTIAL**：实测 115–138 B/事件 + 推算表；30 分钟实测数据缺失，无法定精确阈值 | §3 |
+| 4 | 长时间录制稳定性 | **PARTIAL**：39.4s 平稳；10/30 分钟未执行（窗口被切走中止） | long:1、long:10(abort) |
+| 5 | 回放冒烟/时间误差 | **NOT TESTED（冒烟通过）**：用录制 JSONL 重注入 46/46 成功，时间误差未测（无数采基准） | replay×2 |
+| 6 | 插值决策 | **NOT TESTED**：默认不插值不采样已按 ADR-0006 执行，但「是否需要插值」需回放引擎与视觉一致性实验才能判断 | — |
+| 7 | 时钟基准/跳变 | **PASS（模拟）/ PARTIAL**：rel 单调、wall 记录跳变；真实时钟与休眠未测 | clock×2 |
+
+用户 27 条要求对应：事件四计数分离、按类型统计、配对/顺序/拖拽完整性、隔离与目标校验、超时与人工停止、CPU/RSS/heap、20 轮启停、1/10/30 分钟体积（实测+推算分列）、两运行时分列、证据与复现命令——均已落地；未落地项见下。
+
+### NOT TESTED / PENDING-USER
+1. **Phase B 真实物理键鼠输入**（需用户专用窗口操作 3–5 分钟）——PENDING-USER，不得用注入替代。
+2. **10 分钟 / 30 分钟连续注入长稳**——PENDING-USER（需 10 分钟无操作窗口；30 分钟同理）。
+3. **真实系统时钟调整 / 休眠唤醒**——NOT TESTED（仅模拟 Date.now 偏移）。
+4. **DSH 真实 Host 进程内**——NOT TESTED（本轮为 Node 与 Electron-as-Node 两种运行时；真实 Host 加载同 ABI 149 的 native 模块已在 POC-16 #2 覆盖，但采集长跑未在 Host 内做）。
+5. **回放时间误差**——NOT TESTED（缺参考时钟；回放引擎 W2 实现后再测）。
+6. **重复时间戳的稳定排序**——未触发（≤866 ev/s 无重复 rel），排序策略留给回放引擎实现与测试。
+7. **中文 Windows 用户名路径**——继承 POC-02 结论（未测）。
+
+## 7. FAIL 与 Plan B
+
+- **FAIL：键盘高频注入（>3.2 ev/s）在本机不可达**（§5.1）。Plan B（需用户批准）：
+  (a) 用硬件级/驱动级方案（如 HID 模拟设备或 QEMU 级注入）做键盘高频，但引入额外依赖；
+  (b) 只对**采集管线**做合成压测：在采集进程中直接调用事件处理函数（标注 `synthetic`，不声称是 OS 注入），验证 JSONL 写入吞吐与内存；
+  (c) 键盘完整性退化为「低频、真实键入节奏」验收（1–3 Hz），产品语义不受影响。
+- 建议 MVP 按 (c) 验收键盘，鼠标高频按已测数据验收；若后续要做「高速键盘宏」再评估 (a)。
+
+## 8. 复现
+
+```powershell
+# 前置：Notepad 测试窗口 hwnd；全局空闲 5s
+cd D:\MyProjectAI\dsh-rpa
+node poc\poc-09\run.mjs --scenario type      --hwnd <hwnd> --uiohook "$PWD\poc\poc-16\node_modules\uiohook-napi"
+node poc\poc-09\run.mjs --scenario "move:2000:3" --hwnd <hwnd> --uiohook "$PWD\poc\poc-16\node_modules\uiohook-napi"
+node poc\poc-09\run.mjs --scenario "startstop:20" --hwnd <hwnd> --uiohook "$PWD\poc\poc-16\node_modules\uiohook-napi"
+node poc\poc-09\run.mjs --scenario clock --hwnd <hwnd> --uiohook "$PWD\poc\poc-16\node_modules\uiohook-napi"
+$env:ELECTRON_RUN_AS_NODE='1'; poc\poc-16\node_modules\electron\dist\electron.exe poc\poc-09\run.mjs --scenario type --hwnd <hwnd>
+node poc\poc-09\summarize.mjs   # 汇总 evidence/*.json
+```
+
+结果写到 `poc/poc-09/evidence/<scenario>-<runtime>.json`；原始事件 JSONL 在 `%TEMP%\dsh-rpa-poc09-<runId>\events-*.jsonl`（不入库）。

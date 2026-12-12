@@ -1,0 +1,142 @@
+{
+  "scenario": "long:1",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T01-06-31-556Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-06-31-556Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "minutes": 1,
+  "injectMs": 37386.85,
+  "foregroundOkBeforeStart": true,
+  "focusOut": "IDLE=26000\r\nRESULT ok mode=1",
+  "idleMs": 25438,
+  "storeBytes": 144659,
+  "inj": {
+    "requested": 1200,
+    "accepted": 1200,
+    "per": {
+      "KEYDOWN": 46,
+      "KEYUP": 46,
+      "MOVE": 1100,
+      "MOUSEDOWN": 2,
+      "MOUSEUP": 2,
+      "WHEEL": 4
+    },
+    "aborted": 1,
+    "reason": "target-window-changed",
+    "elapsedMs": 37118.2,
+    "hz": 32.33,
+    "exitCode": 4,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-06-31-556Z\\plan-ep455dgyca9.txt",
+    "planLines": 3171
+  },
+  "events": {
+    "captured": 1200,
+    "stored": 1200,
+    "bytes": 144659,
+    "perType": {
+      "KEY_DOWN": 46,
+      "KEY_UP": 46,
+      "MOUSE_MOVE": 1098,
+      "MOUSE_DOWN": 2,
+      "MOUSE_UP": 2,
+      "MOUSE_CLICK": 2,
+      "MOUSE_WHEEL": 4
+    },
+    "perSecondMean": 31.58,
+    "perSecondPeak": 428,
+    "integrity": [
+      {
+        "type": "KEY_DOWN",
+        "requested": 46,
+        "captured": 46,
+        "diff": 0,
+        "category": "ok"
+      },
+      {
+        "type": "KEY_UP",
+        "requested": 46,
+        "captured": 46,
+        "diff": 0,
+        "category": "ok"
+      },
+      {
+        "type": "MOUSE_DOWN",
+        "requested": 2,
+        "captured": 2,
+        "diff": 0,
+        "category": "ok"
+      },
+      {
+        "type": "MOUSE_UP",
+        "requested": 2,
+        "captured": 2,
+        "diff": 0,
+        "category": "ok"
+      },
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 1100,
+        "captured": 1098,
+        "diff": 2,
+        "category": "possible-os-merge-or-loss"
+      },
+      {
+        "type": "MOUSE_WHEEL",
+        "requested": 4,
+        "captured": 4,
+        "diff": 0,
+        "category": "ok"
+      },
+      {
+        "type": "MOUSE_CLICK",
+        "requested": 0,
+        "captured": 2,
+        "diff": -2,
+        "category": "extra-captured"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 46,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 2,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 120.55
+  },
+  "mem": {
+    "samples": 40,
+    "cpuPercent": {
+      "mean": 0.8,
+      "p95": 7.9,
+      "peak": 10.83
+    },
+    "rss": {
+      "start": 66539520,
+      "end": 66355200,
+      "peak": 68861952,
+      "delta": -184320
+    },
+    "heap": {
+      "start": 6624080,
+      "end": 6584208,
+      "peak": 7455432
+    },
+    "postStop": {
+      "rss": 66355200
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 39.39,
+  "finishedAt": "2026-12-12T01:07:12.847Z"
+}

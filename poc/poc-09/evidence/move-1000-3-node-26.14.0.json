@@ -1,0 +1,106 @@
+{
+  "scenario": "move:1000:3",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T01-02-13-211Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-02-13-211Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "hz": 1000,
+  "sec": 3,
+  "injectMs": 4238.01,
+  "foregroundOkBeforeStart": true,
+  "focusOut": "IDLE=35093\r\nRESULT ok mode=1",
+  "idleMs": 34515,
+  "storeBytes": 363018,
+  "inj": {
+    "requested": 3000,
+    "accepted": 3000,
+    "per": {
+      "MOVE": 3000
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 3969.8,
+    "hz": 755.71,
+    "exitCode": 0,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-02-13-211Z\\plan-649v4510q9h.txt",
+    "planLines": 3000
+  },
+  "events": {
+    "captured": 3066,
+    "stored": 3066,
+    "bytes": 363018,
+    "perType": {
+      "MOUSE_MOVE": 3064,
+      "MOUSE_DOWN": 1,
+      "MOUSE_UP": 1
+    },
+    "perSecondMean": 511,
+    "perSecondPeak": 866,
+    "integrity": [
+      {
+        "type": "MOUSE_DOWN",
+        "requested": 0,
+        "captured": 1,
+        "diff": -1,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_UP",
+        "requested": 0,
+        "captured": 1,
+        "diff": -1,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 3000,
+        "captured": 3064,
+        "diff": -64,
+        "category": "extra-captured"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 1,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 118.4
+  },
+  "mem": {
+    "samples": 7,
+    "cpuPercent": {
+      "mean": 10.13,
+      "p95": 18.81,
+      "peak": 18.81
+    },
+    "rss": {
+      "start": 66650112,
+      "end": 69533696,
+      "peak": 69533696,
+      "delta": 2883584
+    },
+    "heap": {
+      "start": 6593320,
+      "end": 7436560,
+      "peak": 7436560
+    },
+    "postStop": {
+      "rss": 69533696
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 5.56,
+  "finishedAt": "2026-12-12T01:02:20.680Z"
+}

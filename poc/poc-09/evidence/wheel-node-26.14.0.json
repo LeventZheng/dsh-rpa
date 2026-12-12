@@ -1,0 +1,88 @@
+{
+  "scenario": "wheel",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T00-57-51-416Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T00-57-51-416Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "injectMs": 1634.34,
+  "foregroundOkBeforeStart": true,
+  "focusOut": "IDLE=6484\r\nRESULT ok-click mode=1",
+  "idleMs": 5906,
+  "storeBytes": 1258,
+  "inj": {
+    "requested": 10,
+    "accepted": 10,
+    "per": {
+      "WHEEL": 10
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 1351.9,
+    "hz": 7.4,
+    "exitCode": 0,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T00-57-51-416Z\\plan-hxlpfej3hmt.txt",
+    "planLines": 10
+  },
+  "events": {
+    "captured": 10,
+    "stored": 10,
+    "bytes": 1258,
+    "perType": {
+      "MOUSE_WHEEL": 10
+    },
+    "perSecondMean": 5,
+    "perSecondPeak": 7,
+    "integrity": [
+      {
+        "type": "MOUSE_WHEEL",
+        "requested": 10,
+        "captured": 10,
+        "diff": 0,
+        "category": "ok"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 125.8
+  },
+  "mem": {
+    "samples": 4,
+    "cpuPercent": {
+      "mean": 0,
+      "p95": 0,
+      "peak": 0
+    },
+    "rss": {
+      "start": 65400832,
+      "end": 65642496,
+      "peak": 65642496,
+      "delta": 241664
+    },
+    "heap": {
+      "start": 5733256,
+      "end": 5899512,
+      "peak": 5899512
+    },
+    "postStop": {
+      "rss": 65642496
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 2.46,
+  "finishedAt": "2026-12-12T00:58:01.158Z"
+}

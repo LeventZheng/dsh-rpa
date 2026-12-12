@@ -1,0 +1,90 @@
+{
+  "scenario": "clock",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T01-03-29-505Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-03-29-505Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "simWallClock": [
+    {
+      "dir": "forward",
+      "ms": 120000
+    },
+    {
+      "dir": "backward",
+      "ms": -180000
+    }
+  ],
+  "injForward": {
+    "requested": 6,
+    "accepted": 6
+  },
+  "injBackward": {
+    "requested": 6,
+    "accepted": 6
+  },
+  "relativeTsUsesMonotonic": true,
+  "inj": {
+    "requested": 6,
+    "accepted": 6,
+    "per": {
+      "KEYDOWN": 3,
+      "KEYUP": 3
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 1855.7,
+    "hz": 3.23,
+    "exitCode": 0,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-03-29-505Z\\plan-q4slc8qmp0q.txt",
+    "planLines": 6
+  },
+  "events": {
+    "captured": 12,
+    "stored": 12,
+    "bytes": 1644,
+    "perType": {
+      "KEY_DOWN": 6,
+      "KEY_UP": 6
+    },
+    "perSecondMean": 2.4,
+    "perSecondPeak": 4,
+    "integrity": [
+      {
+        "type": "KEY_DOWN",
+        "requested": 3,
+        "captured": 6,
+        "diff": -3,
+        "category": "extra-captured"
+      },
+      {
+        "type": "KEY_UP",
+        "requested": 3,
+        "captured": 6,
+        "diff": -3,
+        "category": "extra-captured"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 6,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 137
+  },
+  "mem": null,
+  "lateAfterStop": 0,
+  "captureSeconds": 4.88,
+  "finishedAt": "2026-12-12T01:03:34.393Z"
+}

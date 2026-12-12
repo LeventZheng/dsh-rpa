@@ -1,0 +1,90 @@
+{
+  "scenario": "move:100:10",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T00-58-09-678Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T00-58-09-678Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 90049562,
+  "hz": 100,
+  "sec": 10,
+  "injectMs": 10283.38,
+  "foregroundOkBeforeStart": true,
+  "focusOut": "IDLE=6469\r\nRESULT ok-click mode=1",
+  "idleMs": 5907,
+  "storeBytes": 117801,
+  "inj": {
+    "requested": 1000,
+    "accepted": 1000,
+    "per": {
+      "MOVE": 1000
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 9996.5,
+    "hz": 100.03,
+    "exitCode": 0,
+    "planFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T00-58-09-678Z\\plan-gfl809dqgb7.txt",
+    "planLines": 1000
+  },
+  "events": {
+    "captured": 1000,
+    "stored": 1000,
+    "bytes": 117801,
+    "perType": {
+      "MOUSE_MOVE": 1000
+    },
+    "perSecondMean": 90.91,
+    "perSecondPeak": 102,
+    "integrity": [
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 1000,
+        "captured": 1000,
+        "diff": 0,
+        "category": "ok"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 117.8
+  },
+  "mem": {
+    "samples": 13,
+    "cpuPercent": {
+      "mean": 2.08,
+      "p95": 6.28,
+      "peak": 6.28
+    },
+    "rss": {
+      "start": 66527232,
+      "end": 67612672,
+      "peak": 67616768,
+      "delta": 1085440
+    },
+    "heap": {
+      "start": 5912480,
+      "end": 6776256,
+      "peak": 6807728
+    },
+    "postStop": {
+      "rss": 67612672
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 11.61,
+  "finishedAt": "2026-12-12T00:58:28.546Z"
+}
