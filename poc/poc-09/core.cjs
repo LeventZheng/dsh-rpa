@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 // POC-09 采集测量 harness（实验代码，非生产；PROTOTYPE：无抽象、无生产级错误处理）。
 // 场景: type | keymix | click | wheel | drag | move:<Hz>:<sec> | long:<min> | startstop:<n> | clock | replay:<file>
 // 用法: node run.mjs --scenario type --hwnd 12345 --uiohook <dir/to/uiohook-napi>
@@ -203,8 +203,10 @@ function orderReport(events) {
 function pairReport(events) {
   const open = new Map(); const p = { keyPairs: 0, keyUnmatchedDown: 0, keyUnmatchedUp: 0, mousePairs: 0, mouseUnmatchedDown: 0, mouseUnmatchedUp: 0 };
   for (const e of events) {
-    if (e.type === 'KEY_DOWN') open.set('k' + e.k + ':' + e.shift, (open.get('k' + e.k + ':' + e.shift) || 0) + 1);
-    else if (e.type === 'KEY_UP') { const key = 'k' + e.k + ':' + e.shift; if (open.get(key) > 0) { open.set(key, open.get(key) - 1); p.keyPairs++; } else p.keyUnmatchedUp++; }
+    // 配对键必须只用 k：DOWN 与 UP 之间修饰键状态可能已变化（如 Shift+A 先松 Shift），
+    // 用 shift 参与配对键会把同一物理按键算成两个未配对（POC-09 Phase B 首版即因此报 8/8）。
+    if (e.type === 'KEY_DOWN') open.set('k' + e.k, (open.get('k' + e.k) || 0) + 1);
+    else if (e.type === 'KEY_UP') { const key = 'k' + e.k; if (open.get(key) > 0) { open.set(key, open.get(key) - 1); p.keyPairs++; } else p.keyUnmatchedUp++; }
     else if (e.type === 'MOUSE_DOWN') open.set('m', (open.get('m') || 0) + 1);
     else if (e.type === 'MOUSE_UP') { if (open.get('m') > 0) { open.set('m', open.get('m') - 1); p.mousePairs++; } else p.mouseUnmatchedUp++; }
   }
@@ -377,23 +379,28 @@ async function scenNoop(ctx, sec) {
 
 async function scenPhaseB(ctx, sec) {
   // Phase B：纯采集、零注入；硬超时自停 + 前台窗口监视早停，不依赖 Ctrl+C/Esc
+  // ctx.allow: 允许的前台 hwnd 列表（逗号分隔）；ctx.allow === '*' 表示宽容模式：
+  //   只把窗口切换记进 fgLog，不中止采集。原因：操作者读实验指令必须切到 DSH 窗口，
+  //   严格模式会在读指令瞬间停采，导致物理输入实验无法完成（POC-09 三次早停均因此）。
+  const lenient = ctx.allow === '*';
   const started = new Date().toISOString();
   const fgFile = path.join(TMP, 'fgwatch-' + RUN_ID + '.txt');
   const cap = new Capture(ctx.uiohook, { storePath: path.join(TMP, `events-${ctx.name}.jsonl`) }).ready();
   await sleep(300);
-  const watch = spawn(FGWATCH, [String(ctx.hwnd), fgFile], { windowsHide: true });
+  const watch = spawn(FGWATCH, [String(ctx.hwnd), fgFile, stringToAllow(ctx.allow)], { windowsHide: true });
   const mem = [memSample()]; const timer = setInterval(() => mem.push(memSample()), 1000);
   let stoppedBy = 'hard-timeout';
   for (let i = 0; i < sec; i++) {
     await sleep(1000);
-    if (fs.existsSync(fgFile) && fs.readFileSync(fgFile, 'utf8').trim()) { stoppedBy = 'foreground-changed'; break; }
+    if (!lenient && fs.existsSync(fgFile) && fs.readFileSync(fgFile, 'utf8').trim()) { stoppedBy = 'foreground-changed'; break; }
   }
   try { watch.kill(); } catch { }
   clearInterval(timer); cap.stop(); mem.push(memSample());
   if (global.gc) { global.gc(); await sleep(200); mem.push(memSample()); }
   await cap.flush();
+  const fgText = fs.existsSync(fgFile) ? fs.readFileSync(fgFile, 'utf8').trim() : '';
   return finalize(cap, { requested: 0, accepted: 0, per: {}, aborted: 0, reason: 'phase-b-capture-only', elapsedMs: sec * 1000, hz: 0 }, mem, {
-    phaseB: true, injection: 'none', startedAtIso: started, plannedSeconds: sec, hardStopSeconds: sec, stoppedBy, fgWatchFile: fgFile, fgChange: stoppedBy === 'foreground-changed' ? fs.readFileSync(fgFile, 'utf8').trim() : null, elapsedSeconds: r2((hr() - cap.t0) / 1000),
+    phaseB: true, injection: 'none', fgMode: lenient ? 'lenient' : 'strict', startedAtIso: started, plannedSeconds: sec, hardStopSeconds: sec, stoppedBy, fgWatchFile: fgFile, fgChange: stoppedBy === 'foreground-changed' ? fgText : null, fgLog: fgText || null, elapsedSeconds: r2((hr() - cap.t0) / 1000),
   });
 }
 
@@ -402,6 +409,11 @@ async function scenPaircheck(ctx, hz, n) {
 }
 
 // ---------- 入口 ----------
+function stringToAllow(v) {
+  if (String(v || '').trim() === '*') return '*';
+  return String(v || '').split(',').map((s) => s.trim()).filter(Boolean).join(',');
+}
+
 function parseArgs(argv) {
   const out = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -417,8 +429,8 @@ async function main(rawArgv) {
   const scenario = args._[0] || args.scenario || 'type';
   const runtime = process.versions.electron ? 'electron-' + process.versions.electron : 'node-' + process.versions.node;
   fs.mkdirSync(EVID, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
-  const ctx = { name: scenario.replace(/[:\\/]/g, '-'), uiohook: args.uiohook || path.join(ROOT, '..', 'poc-16', 'node_modules', 'uiohook-napi'), hwnd: Number(args.hwnd || 0), text: args.text || 'the quick brown fox 123' };
-  const base = { scenario, runtime, nodeModulesAbi: process.versions.modules, runId: RUN_ID, tmp: TMP, uiohookPath: ctx.uiohook, hwnd: ctx.hwnd };
+  const ctx = { name: scenario.replace(/[:\\/]/g, '-'), uiohook: args.uiohook || path.join(ROOT, '..', 'poc-16', 'node_modules', 'uiohook-napi'), hwnd: Number(args.hwnd || 0), allow: stringToAllow(args.allow), text: args.text || 'the quick brown fox 123' };
+  const base = { scenario, runtime, nodeModulesAbi: process.versions.modules, runId: RUN_ID, tmp: TMP, uiohookPath: ctx.uiohook, hwnd: ctx.hwnd, allowHwnds: ctx.allow || null };
   let result = base;
   try {
     if (!ctx.hwnd && !scenario.startsWith('synthetic:') && !scenario.startsWith('noop:') && !scenario.startsWith('phaseb:')) throw new Error('missing --hwnd');
@@ -453,7 +465,8 @@ else if (scenario === 'burst') {
     else throw new Error('unknown scenario ' + scenario);
   } catch (err) { result.error = String((err && err.stack) || err); }
   result.finishedAt = new Date().toISOString();
-  const file = path.join(EVID, `${ctx.name}-${runtime}.json`);
+  const stamp = RUN_ID.slice(11, 19);
+  const file = path.join(EVID, `${ctx.name}-${runtime}-${stamp}.json`);
   fs.writeFileSync(file, JSON.stringify(result, null, 2));
   console.log(JSON.stringify({ scenario, runtime, file, ok: !result.error, captured: result.events && result.events.captured, requested: result.inj && result.inj.requested, accepted: result.inj && result.inj.accepted }));
 }

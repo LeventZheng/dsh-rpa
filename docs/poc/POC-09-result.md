@@ -1,6 +1,6 @@
 # POC-09 结果：采集完整性、吞吐、体积与长稳
 
-- **状态**: 部分通过（PASS 5 / PARTIAL 3 / FAIL 1 / NOT TESTED 4 / PENDING-USER 2）；2026-12-12 补充实验见 §9（synthetic 管线压测、2 Hz 键盘完整性通过，FAIL 保留）
+- **状态**: 部分通过（PASS 5 / PARTIAL 3 / FAIL 1 / NOT TESTED 4 / PENDING-USER 1）；§9 补充实验（synthetic 管线压测、2 Hz 键盘完整性）；§10 Phase B 物理输入已验证（2729 事件、键鼠 0 未配对）；仍 PENDING-USER：10/30 分钟长稳（运行中）
 - **日期**: 2026-12-12
 - **关联**: ADR-0006（事件流协议）、`docs/poc/POC-09-plan.md`
 - **实验代码**: `poc/poc-09/`（`Injector.cs`/`inject.exe`、`core.cjs`、`run.mjs`、`summarize.mjs`、`focus.ps1`、`find-window.ps1`）
@@ -193,9 +193,82 @@ node poc\poc-09\summarize.mjs   # 汇总 evidence/*.json
 
 - FAIL 1（键盘高频注入）**保留**，不因 synthetic 或 2 Hz 结果改判。
 - 新增通过项：synthetic 管线压测（标记 synthetic）、2 Hz 键盘基础完整性（标记「非最终性能标准」）。
-- 仍 PENDING-USER：10/30 分钟长稳（Node + Electron）、Phase B 物理输入。
+- 仍 PENDING-USER：10/30 分钟长稳（Node + Electron，运行中，见 §11）；Phase B 物理输入已于 §10 验证。
 
 ### 9.5 证据与复现
 
 - `poc/poc-09/evidence/synthetic-{5000,20000}-10-{node-26.14.0,electron-44.7.0}.json`、`synthetic-20000-5-node-26.14.0.json`、`kbdrate-2-20-{node-26.14.0,electron-44.7.0}.json`、`noop-15-node-26.14.0.json`
 - `node run.mjs --scenario synthetic:20000:10`；`node run.mjs --scenario kbdrate:2:20 --hwnd <hwnd>`；`node run.mjs --scenario noop:15`（Electron 加 `ELECTRON_RUN_AS_NODE=1`）
+
+---
+
+## 10. Phase B：真实物理输入采集（2026-12-12，用户亲自操作，零注入）
+
+目的：验证真实硬件键鼠事件能否被 `uiohook-napi` 低层钩子完整采集（§6 的 PENDING-USER 项）。**零注入**：实验期间不向系统注入任何键鼠事件。
+
+### 10.1 协议与前台监视的两种模式
+
+- 硬超时 240 s 自停（`phaseb:240`），不依赖 Ctrl+C / Esc；结束后程序显式 `cap.stop()` 并 flush。
+- 前台监视 `fgwatch.exe` 每 100 ms 采样 `GetForegroundWindow()`：
+  - **严格模式**（默认 / `--allow <hwnd,...>`）：前台既非目标窗口也不在允许列表时写 `CHANGED` 并退出，runner 停采。本轮 **3 次**真实触发（用户在浏览器读指令、切走窗口），证明该保护可用且有效。
+  - **宽容模式**（`--allow "*"`）：只把切换记为 `SWITCH <ms> <hwnd>` 继续采集。原因：操作者读实验指令必须切到 DSH 窗口，严格模式必然在读指令瞬间停采，物理输入实验无法完成。本报告采用宽容模式采集数据，并在证据里保留完整 `fgLog`。
+- 前三次尝试均为「实验未完成」而非故障：`phaseb-240-node-26.14.0.json`（0 事件，用户确认未输入）、`-01-53-37`（39.6 s，仅鼠标 196 事件，切窗口早停）、`-01-55-32`（48.7 s，首次出现物理键盘 KEY_DOWN 27 / KEY_UP 27，切窗口早停）。
+
+### 10.2 结果（证据 `phaseb-240-node-26.14.0-01-57-42.json`）
+
+| 项 | 值 |
+| --- | --- |
+| 采集窗口 | 241.98 s（计划 240 s，`stoppedBy=hard-timeout`） |
+| 事件总数 | 2729 |
+| 分类 | MOUSE_MOVE 2231、MOUSE_WHEEL 121、MOUSE_DOWN 45、MOUSE_UP 45、MOUSE_CLICK 41、KEY_DOWN 123、KEY_UP 123 |
+| 键盘配对 | 115 对，未配对 DOWN 0 / UP 0（按 keycode `k` 配对后复算） |
+| 每秒事件 | 均值 14.52，峰值 98 |
+| 单事件体积 | 122.7 B |
+| lateAfterStop | 0（停止后无迟到事件） |
+| fgLog | 空（全程未切走，0 次 SWITCH） |
+| RSS | 65.2 → 66.7 MB（峰值 68.0 MB） |
+| heap | 5.6 → 6.6 MB（峰值 6.6 MB） |
+| External | 峰值 2.5 MB |
+| CPU | 均值 1.83%，峰值 384.58%（尖峰异常，见 10.4） |
+
+按键分布（keycode `k` → 次数，前 8）：30×29、57×10、42×8、24×7、56×5、49×5、29×5、38×5；修饰键独立计数：Shift(42) 8 次、Ctrl(29) 5 次、Alt(56) 5 次，与清单（各 5 次）一致；无键位丢失、无乱序（`nonMonotonic=0`、`duplicateTimestamps=0`）。
+
+### 10.3 本轮发现的一个分析缺陷（已修）
+
+首版 `pairReport()` 用 `k + ':' + shift` 作为配对键，导致按下时 `shift=true`、抬起时 `shift=false` 的同一物理键被算成「1 未配对 DOWN + 1 未配对 UP」，报告出 8/8 假未配对。**事实是 0 未配对**。已将配对键改为仅 `k`，并在代码注释中记录原因（`core.cjs` `pairReport`）。教训：完整性统计的配对键不能包含随按键变化的修饰键状态。
+
+### 10.4 局限与未定位项
+
+- 只验证**事件到达与顺序完整性**；键位语义（IME 组词、Alt 单按的 `vk` 语义、中文输入）未验证，仍属 §10 的 NOT TESTED 范围。
+- CPU 峰值 384.58%（均值 1.83%）：尖峰来源未定位（怀疑与本机其他进程/Defender 扫描临时 JSONL 相关），不作为结论；长稳运行将复核 CPU 均值与峰值。
+- 单次 4 分钟、单一窗口（记事本）、单一输入设备，未覆盖多显示器/远程桌面/游戏窗口。
+
+### 10.5 与结论的关系
+
+Phase B 使「真实物理输入可被完整采集」从 PENDING-USER 变为**已验证（限本环境）**：2729 事件、键鼠配对 0 未配对、0 顺序异常、0 迟到事件。键盘高频**注入**仍为 FAIL（§5.1，与物理输入无关）。
+
+### 10.6 证据与复现
+
+- `poc/poc-09/evidence/phaseb-240-node-26.14.0-01-57-42.json`（成功）；`phaseb-240-node-26.14.0.json`、`-01-53-37`、`-01-55-32`（实验未完成的尝试，保留以便审计）
+- `node run.mjs --scenario phaseb:240 --hwnd <hwnd> --allow "*"`（宽容模式）；去掉 `--allow` 即严格模式
+
+---
+
+## 11. 长稳运行：10 / 30 分钟（进行中）
+
+运行矩阵（用户 m01970 第 1 条顺序：Node10 → Electron10 → Node30 → Electron30；空闲 Hook 与持续负载分列、不混算）：
+
+| # | 运行时 | 场景 | 时长 | 期望 |
+| --- | --- | --- | --- | --- |
+| 1 | Node 26.14.0 | `noop:600`（Hook 开、零注入） | 10 min | 空闲 Hook 成本 |
+| 2 | Electron 44.7.0（RUN_AS_NODE） | `noop:600` | 10 min | 空闲 Hook 成本 |
+| 3 | Node 26.14.0 | `noop:1800` | 30 min | 空闲 Hook 成本（长时） |
+| 4 | Electron 44.7.0（RUN_AS_NODE） | `noop:1800` | 30 min | 空闲 Hook 成本（长时） |
+| 5 | Node 26.14.0 | `synthetic:100:600`（管线 100 ev/s） | 10 min | 持续负载内存/CPU 趋势 |
+| 6 | Electron 44.7.0（RUN_AS_NODE） | `synthetic:100:600` | 10 min | 同 5 |
+| 7 | Node 26.14.0 | `synthetic:100:1800` | 30 min | 同 5（长时） |
+| 8 | Electron 44.7.0（RUN_AS_NODE） | `synthetic:100:1800` | 30 min | 同 6（长时） |
+
+- 负载项用 synthetic 直接调用采集处理器（不注入、不干扰用户操作），因此只代表**管线**的持续负载表现，不代表真实 Hook 高吞吐（后者见 §2/§5）。
+- 空闲项期间若用户操作本机，外部真实输入会被计数（`externalEvents`），报告中按「含外部输入」标注。
+- 结果与本节的完成状态在运行结束后补写。

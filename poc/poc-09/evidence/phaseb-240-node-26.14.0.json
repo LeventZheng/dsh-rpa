@@ -1,0 +1,101 @@
+{
+  "scenario": "phaseb:240",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T01-50-41-700Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-50-41-700Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 11685034,
+  "phaseB": true,
+  "injection": "none",
+  "startedAtIso": "2026-12-12T01:50:41.703Z",
+  "plannedSeconds": 240,
+  "hardStopSeconds": 240,
+  "stoppedBy": "foreground-changed",
+  "fgWatchFile": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T01-50-41-700Z\\fgwatch-2026-12-12T01-50-41-700Z.txt",
+  "fgChange": "CHANGED 38537 28910558",
+  "elapsedSeconds": 39.57,
+  "inj": {
+    "requested": 0,
+    "accepted": 0,
+    "per": {},
+    "aborted": 0,
+    "reason": "phase-b-capture-only",
+    "elapsedMs": 240000,
+    "hz": 0
+  },
+  "events": {
+    "captured": 196,
+    "stored": 196,
+    "bytes": 23338,
+    "perType": {
+      "MOUSE_MOVE": 195,
+      "MOUSE_DOWN": 1
+    },
+    "perSecondMean": 49,
+    "perSecondPeak": 86,
+    "integrity": [
+      {
+        "type": "MOUSE_DOWN",
+        "requested": 0,
+        "captured": 1,
+        "diff": -1,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 0,
+        "captured": 195,
+        "diff": -195,
+        "category": "extra-captured"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 1,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 119.07
+  },
+  "mem": {
+    "samples": 41,
+    "cpuPercent": {
+      "mean": 0.31,
+      "p95": 1.6,
+      "peak": 1.6
+    },
+    "rss": {
+      "start": 64843776,
+      "end": 66002944,
+      "peak": 66007040,
+      "delta": 1159168
+    },
+    "heap": {
+      "start": 5548200,
+      "end": 5822616,
+      "peak": 5980792
+    },
+    "ext": {
+      "start": 2346220,
+      "end": 2346276,
+      "peak": 2346276,
+      "delta": 56
+    },
+    "postStop": {
+      "rss": 66002944
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 39.57,
+  "finishedAt": "2026-12-12T01:51:21.279Z"
+}

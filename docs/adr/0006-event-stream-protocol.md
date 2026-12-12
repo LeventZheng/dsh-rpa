@@ -41,3 +41,9 @@
 - synthetic 管线压测（**合成事件直接调用采集处理器，不经 OS Hook**，单列不混同）：20000 Hz 目标下 achieved 19541–19618 ev/s，20 万事件全部落盘、行数等于事件数、无乱序；处理器 0.9–2.3 µs/事件（p99 13.6–51.4 µs）；写流 backlog 峰值 ≤16 KB；CPU 峰值 109–122%（单线程饱和）；RSS 增长来自 events 数组保留（heap 峰值 13.4–56 MB），非泄漏。结论仅限采集管线处理/落盘上限。
 - 1–3 Hz 键盘注入基础完整性：2 Hz × 20 键双运行时 Requested=Accepted=Captured=Stored=40（Node 首次 42 系外部真实输入混入，经 `noop:15` 对照 1 个外部事件证实；复测 40/40），preheld/postheld 均空，Down/Up 配对未配对 0，顺序 nonMonotonic=0。**不作为键盘性能最终标准**。
 - 键盘高频注入 FAIL 保留，不因上述两项改判；限速根因定位为 **SendInput 调用内部阻塞 ~309.5 ms/次**（占端到端 99.9%），已登记为 POC-15 风险 #14（docs/poc/POC-15-replay-engine.md）。
+
+### Phase B 物理输入验证（2026-12-12，用户亲自操作，连 POC-09-result §10）
+
+- 真实硬件键鼠事件可被 `uiohook-napi` 完整采集：240 s、2729 事件（MOUSE_MOVE 2231、WHEEL 121、DOWN 45、UP 45、CLICK 41、KEY_DOWN 123、KEY_UP 123）；鼠标 45 对、键盘 115 对，**未配对 0**，`nonMonotonic=0`、`duplicateTimestamps=0`、`lateAfterStop=0`；122.7 B/事件；RSS 65.2→66.7 MB、heap 5.6→6.6 MB。
+- 修正一处分析缺陷：配对键曾包含 `shift` 状态，导致「按下 shift=true、抬起 shift=false」的同一物理键被误报为 8 对未配对（POC-09 `pairReport` 已改为仅按 keycode 配对）。
+- 前台监视提供两种模式：严格（切走即停，本轮 3 次真实触发验证保护有效）与宽容（只记 `SWITCH`，用于操作者读指令时必须切窗口的物理输入实验）。
