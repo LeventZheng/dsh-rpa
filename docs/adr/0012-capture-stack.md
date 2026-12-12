@@ -60,3 +60,15 @@ uiohook 原始事件
 - 因为「字符转换失败也要保留按键」，持久化协议必须允许 `char` 缺失但有 `scanCode/vk` 的事件——这会影响回放侧：只能按物理键回放，不能假设字符。
 - 因为 libuiohook 的许可证尚未定论，**发布前必须完成许可证核实与第三方声明**；若为 GPL-3.0，MVP 的发布方式需要重新设计（可能只能自用，不公开分发二进制）。
 - 因为不改上游，中文文本能力的上限由 POC-03 决定，而不是由「换个 hook 库」决定。
+
+## POC 验证回写（A 阶段，2026-12-12）
+
+> 技术事实回写，不改变产品决策。详见 `docs/poc/POC-13-result.md`、`docs/poc/POC-14-result.md`。
+
+1. **事件字段**：Windows 上 `uiohook-napi@1.5.5` 的按键事件只有 `type/time/altKey/ctrlKey/metaKey/shiftKey/keycode`；`rawcode`（VK）在 C 侧存在但**未导出到 JS**，`scanCode/mask` 不存在。→ 正常化表不能依赖 VK；协议里的「物理键身份」以 keycode 为准。
+2. **keycode 语义**：`keycode` = libuiohook 的 `VC_*` 常量（`keycode_to_scancode()` 取表第一列，`input_helper.c:293`），**不是 Windows 扫描码**。且上游编码不自洽：`VC_HOME/END/INSERT/DELETE/PAGE_UP/CONTROL_R = 0x0Exx`，`VC_LEFT/UP/RIGHT/DOWN = 0xE0xx`。→ 正常化层必须同时接受两种前缀，并维护显式映射表（含媒体键/OEM 键）。
+3. **修饰键**：Down/Up 配对用 keycode 配对与 Shift/Ctrl/Alt 状态无关；Shift↓A↓Shift↑A↑ 场景 39/39 配对、0 未配对（A 阶段实测）。
+4. **ToUnicodeEx**：`wFlags bit2 (0x4)` 在本机 zh-CN 布局下对 53 键的输出与 `flags=0` **逐字节相同**，无死键/状态变化；仍需在前台线程布局（HKL）下调用，`VK_DIVIDE` 需去 `E0` 前缀。
+5. **性能口径**：纯映射函数 p99 3.8–16.9µs（n=10000）不能代表完整采集链路；链路指标以 POC-09 的 42.9µs/事件为准，两者分开记录。
+6. **坐标（POC-14 A）**：本机实测为 2×1920×1080 @ **100%**（非此前假设的 150%，`AppliedDPI=144` 是遗留值）→ 150%/混合 DPI 结论**未验证**，不得据此写死缩放公式；100% 下 uiohook/GetCursorPos/GetPhysicalCursorPos/SendInput 四者一致，0px 误差，越界坐标被 SendInput 静默钳到边界。
+7. **注入安全**：注入 `LWIN` 会抢前台（本次实测导致 55/78 事件落在非测试窗口）。→ 回放/实验默认**禁止注入 Win/系统键**，除非有专门白名单 + 前台守卫。

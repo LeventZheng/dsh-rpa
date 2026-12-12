@@ -1,0 +1,543 @@
+{
+  "runAt": "2026-12-12T06:10:54.167Z",
+  "hwnd": 31402874,
+  "tokens": "d:81:16,u:81:16,w:200,d:160:42,d:49:2,u:49:2,u:160:42,w:200,d:36:57415,u:36:57415,w:200,d:45:57426,u:45:57426,w:200,d:98:80,u:98:80,w:200,d:160:42,d:65:30,u:160:42,u:65:30,w:200",
+  "runtime": "node-26.14.0",
+  "uiohookVersion": "1.5.5",
+  "events": [
+    {
+      "seq": 0,
+      "t": 8224.563,
+      "type": "KEY_DOWN",
+      "keycode": 16,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 1,
+      "t": 8224.609,
+      "type": "KEY_UP",
+      "keycode": 16,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 2,
+      "t": 8224.619,
+      "type": "KEY_DOWN",
+      "keycode": 42,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": true,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 3,
+      "t": 8224.627,
+      "type": "KEY_DOWN",
+      "keycode": 2,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": true,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 4,
+      "t": 8224.634,
+      "type": "KEY_UP",
+      "keycode": 2,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": true,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 5,
+      "t": 8224.641,
+      "type": "KEY_UP",
+      "keycode": 42,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 6,
+      "t": 8224.659,
+      "type": "KEY_DOWN",
+      "keycode": 3655,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 7,
+      "t": 8224.666,
+      "type": "KEY_UP",
+      "keycode": 3655,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 8,
+      "t": 8224.68,
+      "type": "KEY_DOWN",
+      "keycode": 3666,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 9,
+      "t": 8224.713,
+      "type": "KEY_UP",
+      "keycode": 3666,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 10,
+      "t": 8224.729,
+      "type": "KEY_DOWN",
+      "keycode": 80,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 11,
+      "t": 8224.738,
+      "type": "KEY_UP",
+      "keycode": 80,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 12,
+      "t": 8224.743,
+      "type": "KEY_DOWN",
+      "keycode": 42,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": true,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 13,
+      "t": 8224.747,
+      "type": "KEY_DOWN",
+      "keycode": 30,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": true,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 14,
+      "t": 8224.75,
+      "type": "KEY_UP",
+      "keycode": 42,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    },
+    {
+      "seq": 15,
+      "t": 8224.758,
+      "type": "KEY_UP",
+      "keycode": 30,
+      "rawcode": null,
+      "mask": null,
+      "x": null,
+      "y": null,
+      "clicks": null,
+      "shiftKey": false,
+      "ctrlKey": false,
+      "altKey": false,
+      "metaKey": false,
+      "props": [
+        "type",
+        "time",
+        "altKey",
+        "ctrlKey",
+        "metaKey",
+        "shiftKey",
+        "keycode"
+      ]
+    }
+  ],
+  "injection": {
+    "status": 0,
+    "stdout": "{\"focused\":true,\"sent\":16,\"accepted\":16,\"aborted\":0,\"reason\":\"\",\"fgMismatch\":0,\"elapsedMs\":7141.5,\"per\":{\"DOWN\":8,\"UP\":8}}",
+    "stderr": ""
+  },
+  "summary": {
+    "total": 16,
+    "byType": {
+      "KEY_DOWN": 8,
+      "KEY_UP": 8
+    },
+    "keyDown": 8,
+    "keyUp": 8,
+    "pairs": 8,
+    "unmatchedDown": [],
+    "unmatchedUp": [],
+    "orderMonotonic": true,
+    "distinctKeycodes": [
+      2,
+      16,
+      30,
+      42,
+      80,
+      3655,
+      3666
+    ],
+    "distinctRawcodes": [
+      null
+    ],
+    "keySequence": [
+      {
+        "type": "KEY_DOWN",
+        "vk": 16,
+        "raw": null,
+        "mask": null,
+        "t": 8224.563
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 16,
+        "raw": null,
+        "mask": null,
+        "t": 8224.609
+      },
+      {
+        "type": "KEY_DOWN",
+        "vk": 42,
+        "raw": null,
+        "mask": null,
+        "t": 8224.619
+      },
+      {
+        "type": "KEY_DOWN",
+        "vk": 2,
+        "raw": null,
+        "mask": null,
+        "t": 8224.627
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 2,
+        "raw": null,
+        "mask": null,
+        "t": 8224.634
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 42,
+        "raw": null,
+        "mask": null,
+        "t": 8224.641
+      },
+      {
+        "type": "KEY_DOWN",
+        "vk": 3655,
+        "raw": null,
+        "mask": null,
+        "t": 8224.659
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 3655,
+        "raw": null,
+        "mask": null,
+        "t": 8224.666
+      },
+      {
+        "type": "KEY_DOWN",
+        "vk": 3666,
+        "raw": null,
+        "mask": null,
+        "t": 8224.68
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 3666,
+        "raw": null,
+        "mask": null,
+        "t": 8224.713
+      },
+      {
+        "type": "KEY_DOWN",
+        "vk": 80,
+        "raw": null,
+        "mask": null,
+        "t": 8224.729
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 80,
+        "raw": null,
+        "mask": null,
+        "t": 8224.738
+      },
+      {
+        "type": "KEY_DOWN",
+        "vk": 42,
+        "raw": null,
+        "mask": null,
+        "t": 8224.743
+      },
+      {
+        "type": "KEY_DOWN",
+        "vk": 30,
+        "raw": null,
+        "mask": null,
+        "t": 8224.747
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 42,
+        "raw": null,
+        "mask": null,
+        "t": 8224.75
+      },
+      {
+        "type": "KEY_UP",
+        "vk": 30,
+        "raw": null,
+        "mask": null,
+        "t": 8224.758
+      }
+    ],
+    "shiftHeldDownKeycodes": [
+      42,
+      2,
+      42,
+      30
+    ]
+  }
+}
