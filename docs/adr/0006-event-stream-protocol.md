@@ -19,6 +19,7 @@
 10. 文件超过体积阈值时**只提示**，不自动压缩或丢事件；阈值由 POC-9 定。
 11. POC 增加：采集频率、内存占用、文件大小、长时间录制、回放时间误差。
 12. 保留 `schemaVersion`，为将来的步骤编辑、参数化、语义动作留演进能力，但 MVP 不提前实现。
+13. **录制内存有界化是 MVP 工程约束**（用户 W1 评审 #7、#8）：正式录制引擎不得依赖无限增长的 `events[]` 保存完整录制过程；采用缓冲批量写 JSONL 的方向，缓冲区大小、刷新周期、写入确认与释放策略由 W4 验证。内存或写入压力超安全范围时**不得以采样/跳过/合并/静默丢弃事件维持运行**，应安全停止录制、保留可恢复数据并明确报错（用户 W1 评审 #9）。
 
 ## 后果
 
@@ -44,7 +45,7 @@
 
 ### Phase B 物理输入验证（2026-12-12，用户亲自操作，连 POC-09-result §10）
 
-- 真实硬件键鼠事件可被 `uiohook-napi` 完整采集：240 s、2729 事件（MOUSE_MOVE 2231、WHEEL 121、DOWN 45、UP 45、CLICK 41、KEY_DOWN 123、KEY_UP 123）；鼠标 45 对、键盘 115 对，**未配对 0**，`nonMonotonic=0`、`duplicateTimestamps=0`、`lateAfterStop=0`；122.7 B/事件；RSS 65.2→66.7 MB、heap 5.6→6.6 MB。
+- 真实硬件键鼠事件可被 `uiohook-napi` 完整采集（Node 26.14.0，Electron 未覆盖）：241.98 s、2729 事件（MOUSE_MOVE 2231、WHEEL 121、DOWN 45、UP 45、CLICK 41、KEY_DOWN 123、KEY_UP 123）；鼠标 45 对、键盘 **123 对（123 down / 123 up）**，**未配对 0**（原证据配对计数含 shift 缺陷，复核见 `poc/poc-09/evidence/pairing-reanalysis-node-26.14.0-3af3c159.json`），`nonMonotonic=0`、`duplicateTimestamps=0`、`lateAfterStop=0`；122.7 B/事件；RSS 65.2→66.7 MB、heap 5.6→6.6 MB。未记录基准按键清单，故只能验证数量守恒与配对，不能断言逐键次数。
 - 修正一处分析缺陷：配对键曾包含 `shift` 状态，导致「按下 shift=true、抬起 shift=false」的同一物理键被误报为 8 对未配对（POC-09 `pairReport` 已改为仅按 keycode 配对）。
 - 前台监视提供两种模式：严格（切走即停，本轮 3 次真实触发验证保护有效）与宽容（只记 `SWITCH`，用于操作者读指令时必须切窗口的物理输入实验）。
 ### 长稳（2026-12-12，Node 26.14.0 与 Electron 44.7.0-as-Node 各 4 项）

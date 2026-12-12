@@ -220,7 +220,9 @@ node poc\poc-09\summarize.mjs   # 汇总 evidence/*.json
 | 采集窗口 | 241.98 s（计划 240 s，`stoppedBy=hard-timeout`） |
 | 事件总数 | 2729 |
 | 分类 | MOUSE_MOVE 2231、MOUSE_WHEEL 121、MOUSE_DOWN 45、MOUSE_UP 45、MOUSE_CLICK 41、KEY_DOWN 123、KEY_UP 123 |
-| 键盘配对 | 115 对，未配对 DOWN 0 / UP 0（按 keycode `k` 配对后复算） |
+| 键盘配对 | **123 对，未配对 DOWN 0 / UP 0**（123 down / 123 up；复核见 `evidence/pairing-reanalysis-node-26.14.0-3af3c159.json`，原始证据中的 115/8/8 是旧配对键缺陷，未改原始文件） |
+| 按键覆盖 | 35 个不同键位（含 Shift/Ctrl/Alt 修饰键），keycode 分布见下 |
+| 运行时覆盖 | **仅 Node 26.14.0**；Electron 44.7.0-as-Node 的物理输入**未覆盖**（NOT TESTED） |
 | 每秒事件 | 均值 14.52，峰值 98 |
 | 单事件体积 | 122.7 B |
 | lateAfterStop | 0（停止后无迟到事件） |
@@ -230,7 +232,7 @@ node poc\poc-09\summarize.mjs   # 汇总 evidence/*.json
 | External | 峰值 2.5 MB |
 | CPU | 均值 1.83%，峰值 384.58%（尖峰异常，见 10.4） |
 
-按键分布（keycode `k` → 次数，前 8）：30×29、57×10、42×8、24×7、56×5、49×5、29×5、38×5；修饰键独立计数：Shift(42) 8 次、Ctrl(29) 5 次、Alt(56) 5 次，与清单（各 5 次）一致；无键位丢失、无乱序（`nonMonotonic=0`、`duplicateTimestamps=0`）。
+按键分布（keycode `k` → 整对次数，前 8）：30×29、57×10、42×8、24×7、56×5、49×5、29×5、38×5。**固定序列完整性只能验证到「Down/Up 数量守恒 + 配对 0 未配对 + 顺序单调」**：本轮没有记录用户预先约定的按键清单作为基准（ground truth），因此不能断言「某个键按了 N 次就一定采到 N 次」——这是 Phase B 的取证缺口，不是通过项。修饰键计数（Shift 42=8、Ctrl 29=5、Alt 56=5）与 §10.1 的协议一致，但同样缺基准清单。
 
 ### 10.3 本轮发现的一个分析缺陷（已修）
 
@@ -298,6 +300,7 @@ Phase B 使「真实物理输入可被完整采集」从 PENDING-USER 变为**�
 | `synthetic:100:1800` 负载 | 1800 s | 180000 | 99.35% / 121.6% | 40.0→87.3 MB（97.8） | 3.07→31.1 MB（35.3） | 10.68 MB | 106.65 |
 
 - 空闲 10 分钟 CPU 峰值 21.82% 属启动期噪声（均值 0.20%），与 Node 侧一致：**空闲 Hook 成本可忽略**。
+- **口径说明**：本表的「空闲」不是绝对零事件——Electron 30 分钟项含 7172 个外部输入事件、Node 30 分钟项含 1125 个（用户在真实桌面上操作），应记为**含外部输入的低负载长稳**；本轮没有「完全零事件」的 30 分钟样本，不作为纯空闲证据使用。
 - 负载 30 分钟 180k 事件：heap 31.1 MB（Node 同条件 46.3 MB），RSS 87.3 MB；峰值均出现在运行中段，说明 `events` 数组按容量增长后趋于平台，但绝对量仍与事件数成正比。
 
 ### 11.4 跨运行时结论（Node vs Electron-as-Node）
@@ -312,3 +315,16 @@ Phase B 使「真实物理输入可被完整采集」从 PENDING-USER 变为**�
 
 - 两运行时结论一致：**空闲 Hook 成本可忽略；持续负载下的内存由「内存内保留全部事件」决定，≈230 B/事件（Node）/ 170 B/事件（Electron）**。这条是 MVP 的容量边界：1000 ev/s × 30 分钟 = 180 万事件 → Node 约 400 MB、Electron 约 300 MB heap。**结论：W4/回放引擎必须引入「内存内保留上限 + 边写边释放」策略，或限制录制速率/时长；本轮不改代码，登记为 POC-15 风险 #15。**
 - Electron 结果均为 `ELECTRON_RUN_AS_NODE=1` 的 Electron-as-Node，**不等于真实 Electron 主进程或 DSH Host**（后者仍在 §6 NOT TESTED 第 2 项）。
+
+### 11.5 CPU 百分比与内存计量的口径（评审要求补记）
+
+- **CPU 统计对象**：`core.cjs` 的 `memSample()` 调 `process.cpuUsage()`（user+system），每 500 ms（synthetic）或 1 s 采样一次，`cpuPercents()` 用相邻样本增量 / 墙钟增量计算。因此 99–100% 指的是**采集/编排进程自身单核饱和**，包含：uiohook native 线程、事件处理与 JSONL 写入、`run.mjs` 调度/自旋等待、Node/Electron 运行时开销。
+- **不包含**：`inject.exe` 注入进程（独立进程，其 CPU 未采样）；synthetic 场景不含任何 OS 注入与 Hook 回调（合成事件直接调用处理器）。故「负载 100%」不能解读为「Hook 采集本身要 100% CPU」，也不能解读为「含注入器总开销」。
+- **尖峰**：Phase B 的 384.58% 峰值来自极短采样间隔（timer 迟滞后补采）造成的增量噪声，属计量伪影；synthetic 场景峰值 112–122% 为单线程 + GC/写盘瞬时叠加。
+- **内存边界**：线性增长与 `events` 数组保留全部事件的行为一致，但**不能据此排除内存泄漏**——本轮未强制 GC、未做「停止后释放」观测（`postStop` 仅记录末次 RSS）。清理后内存与资源释放仍需在 POC-15/W4 验证，列为保留要求。
+
+### 11.6 取证缺陷（如实记录，不修复、不伪造）
+
+- 首跑 `type` 场景的 0 事件证据（Run 2026-12-12T01-43 前后）被证据文件名不含 Run ID 的设计缺陷**同名覆盖**，已丢失；不得用于验收。
+- 修正：`core.cjs` 证据文件名改为 `${scenario}-${runtime}-${HH-MM-SS}.json`；从 W2 起所有 POC 采用唯一 Run ID 保存环境、参数、代码版本、时间、原始输出与测量数据，禁止覆盖（规则写入 `docs/poc/POC-PLAN.md`）。
+- 原始证据一律不改：Phase B 的配对计数缺陷用独立复核文件 `evidence/pairing-reanalysis-node-26.14.0-3af3c159.json` 修正，原文件保留。
