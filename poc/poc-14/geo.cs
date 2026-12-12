@@ -144,6 +144,34 @@ static class Geo
         Console.WriteLine(sb.ToString());
     }
 
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+    // Foreground from a PM-aware process: TOPMOST + physical click on the window centre.
+    static string FocusWin(long hwnd)
+    {
+        IntPtr h = new IntPtr(hwnd);
+        RECT r; GetWindowRect(h, out r);
+        int cx = (r.Left + r.Right) / 2, cy = (r.Top + r.Bottom) / 2;
+        int vx = GetSystemMetrics(SM_XVIRTUALSCREEN), vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
+        int vw = GetSystemMetrics(SM_CXVIRTUALSCREEN), vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+        int nx = (int)Math.Round((cx - vx) * 65535.0 / Math.Max(1, vw - 1));
+        int ny = (int)Math.Round((cy - vy) * 65535.0 / Math.Max(1, vh - 1));
+        SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040);
+        var inp = new INPUT[3];
+        inp[0].type = INPUT_MOUSE; inp[0].mi.dx = nx; inp[0].mi.dy = ny;
+        inp[0].mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK;
+        inp[1].type = INPUT_MOUSE; inp[1].mi.dwFlags = 0x0002;
+        inp[2].type = INPUT_MOUSE; inp[2].mi.dwFlags = 0x0004;
+        SendInput(3, inp, Marshal.SizeOf(typeof(INPUT)));
+        Thread.Sleep(120);
+        SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040);
+        Thread.Sleep(60);
+        IntPtr fg = GetForegroundWindow();
+        RECT fr; GetWindowRect(fg, out fr);
+        return string.Format("{{\"target\":{0},\"clickAt\":[{1},{2}],\"rect\":[{3},{4},{5},{6}],\"foreground\":{7},\"ok\":{8},\"fgRect\":[{9},{10},{11},{12}]}}",
+            hwnd, cx, cy, r.Left, r.Top, r.Right, r.Bottom, fg.ToInt64(), (fg == h ? "true" : "false"), fr.Left, fr.Top, fr.Right, fr.Bottom);
+    }
+
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
     [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr ctx);
 
@@ -163,6 +191,7 @@ static class Geo
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr hwnd, StringBuilder sb, int max);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc cb, IntPtr data);
     delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr data);
 
@@ -177,8 +206,9 @@ static class Geo
             if (t.Length == 0) return true;
             RECT r; GetWindowRect(h, out r);
             if (!first) sb.Append(","); first = false;
-            sb.AppendFormat("{{\"hwnd\":{0},\"title\":\"{1}\",\"rect\":[{2},{3},{4},{5}],\"dpi\":{6}}}",
-                h.ToInt64(), t.ToString().Replace("\\", "\\\\").Replace("\"", "\\\""), r.Left, r.Top, r.Right, r.Bottom, GetDpiForWindow(h));
+            uint pid; GetWindowThreadProcessId(h, out pid);
+            sb.AppendFormat("{{\"hwnd\":{0},\"pid\":{1},\"title\":\"{2}\",\"rect\":[{3},{4},{5},{6}],\"dpi\":{7}}}",
+                h.ToInt64(), pid, t.ToString().Replace("\\", "\\\\").Replace("\"", "\\\""), r.Left, r.Top, r.Right, r.Bottom, GetDpiForWindow(h));
             return true;
         }, IntPtr.Zero);
         sb.AppendFormat("],\"foreground\":{0},\"foregroundDpi\":{1}}}", GetForegroundWindow().ToInt64(), GetDpiForWindow(GetForegroundWindow()));
@@ -194,6 +224,19 @@ static class Geo
             h, d, Math.Round(d * 100.0 / 96.0, 2), r.Left, r.Top, r.Right, r.Bottom, GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext()));
     }
 
+    static void WatchFg(string path, int intervalMs, int durationMs)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        using (var w = new System.IO.StreamWriter(path, false, System.Text.Encoding.UTF8))
+        {
+            while (sw.ElapsedMilliseconds < durationMs)
+            {
+                w.WriteLine(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + " " + GetForegroundWindow().ToInt64());
+                w.Flush();
+                System.Threading.Thread.Sleep(intervalMs);
+            }
+        }
+    }
     static int Main(string[] args)
     {
         // request PMv2; report whether it actually took effect
@@ -209,8 +252,10 @@ static class Geo
             return 0;
         }
         if (args[0] == "logical") { Console.WriteLine(Logical()); return 0; }
+        if (args[0] == "focus" && args.Length >= 2) { Console.WriteLine(FocusWin(long.Parse(args[1]))); return 0; }
         if (args[0] == "move" && args.Length >= 3) { Console.WriteLine(Move(int.Parse(args[1]), int.Parse(args[2]))); return 0; }
         if (args[0] == "roundtrip" && args.Length >= 2) { RandTest(args[1]); return 0; }
+        if (args[0] == "watchfg" && args.Length >= 4) { WatchFg(args[1], int.Parse(args[2]), int.Parse(args[3])); return 0; }
         Console.WriteLine("bad args"); return 2;
     }
 }

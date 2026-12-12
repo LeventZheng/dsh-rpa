@@ -1,0 +1,11 @@
+﻿const fs=require("fs");
+const f="evidence/longpress-20261212T1447-a10cf8.json";
+const j=JSON.parse(fs.readFileSync(f,"utf8"));
+const ev=j.events; const e0=ev[0];
+const lag=ev.map(e=>+(e.deliverMs-(e.evTime-e0.evTime)).toFixed(1));
+console.log("n",ev.length,"lag first",lag[0],"lag last",lag[lag.length-1],"lag min",Math.min(...lag),"max",Math.max(...lag));
+const ds=[]; for(let i=1;i<ev.length;i++) ds.push(ev[i].evTime-ev[i-1].evTime);
+ds.sort((a,b)=>a-b);
+console.log("evtime deltas p10",ds[Math.floor(ds.length*0.1)],"p50",ds[Math.floor(ds.length*0.5)],"p90",ds[Math.floor(ds.length*0.9)],"max",ds[ds.length-1]);
+const types=ev.map(e=>e.type+"#"+e.keycode);
+console.log(types.slice(0,14).join(" "));
