@@ -1,0 +1,137 @@
+{
+  "scenario": "noop:600",
+  "runtime": "node-26.14.0",
+  "nodeModulesAbi": "147",
+  "runId": "2026-12-12T02-02-47-797Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T02-02-47-797Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 0,
+  "allowHwnds": "",
+  "noop": true,
+  "seconds": 600,
+  "idleMsBeforeStart": 60812,
+  "externalEvents": 5144,
+  "inj": {
+    "requested": 0,
+    "accepted": 0,
+    "per": {},
+    "aborted": 0,
+    "reason": "no-inject",
+    "elapsedMs": 600000,
+    "hz": 0
+  },
+  "events": {
+    "captured": 5144,
+    "stored": 5144,
+    "bytes": 628660,
+    "perType": {
+      "MOUSE_MOVE": 4746,
+      "MOUSE_DOWN": 52,
+      "MOUSE_UP": 52,
+      "MOUSE_CLICK": 41,
+      "MOUSE_WHEEL": 49,
+      "KEY_DOWN": 102,
+      "KEY_UP": 102
+    },
+    "perSecondMean": 26.38,
+    "perSecondPeak": 98,
+    "integrity": [
+      {
+        "type": "KEY_DOWN",
+        "requested": 0,
+        "captured": 102,
+        "diff": -102,
+        "category": "extra-captured"
+      },
+      {
+        "type": "KEY_UP",
+        "requested": 0,
+        "captured": 102,
+        "diff": -102,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_DOWN",
+        "requested": 0,
+        "captured": 52,
+        "diff": -52,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_UP",
+        "requested": 0,
+        "captured": 52,
+        "diff": -52,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 0,
+        "captured": 4746,
+        "diff": -4746,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_WHEEL",
+        "requested": 0,
+        "captured": 49,
+        "diff": -49,
+        "category": "extra-captured"
+      },
+      {
+        "type": "MOUSE_CLICK",
+        "requested": 0,
+        "captured": 41,
+        "diff": -41,
+        "category": "extra-captured"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 101,
+      "keyUnmatchedDown": 1,
+      "keyUnmatchedUp": 1,
+      "mousePairs": 52,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 122.21
+  },
+  "mem": {
+    "samples": 598,
+    "cpuPercent": {
+      "mean": 0.27,
+      "p95": 1.6,
+      "peak": 6.25
+    },
+    "rss": {
+      "start": 65032192,
+      "end": 68046848,
+      "peak": 68071424,
+      "delta": 3014656
+    },
+    "heap": {
+      "start": 5593768,
+      "end": 6975176,
+      "peak": 7071952
+    },
+    "ext": {
+      "start": 2346227,
+      "end": 2674240,
+      "peak": 2674240,
+      "delta": 328013
+    },
+    "postStop": {
+      "rss": 68046848
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 600.32,
+  "finishedAt": "2026-12-12T02:12:48.726Z"
+}
