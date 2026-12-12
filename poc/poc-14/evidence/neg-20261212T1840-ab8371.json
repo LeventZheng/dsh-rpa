@@ -1,0 +1,362 @@
+{
+ "virtualScreen": {
+  "x": -1920,
+  "y": -52,
+  "w": 3840,
+  "h": 1132
+ },
+ "monitors": [
+  {
+   "device": "\\\\.\\DISPLAY35",
+   "monitor": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "scale": 100
+  },
+  {
+   "device": "\\\\.\\DISPLAY36",
+   "monitor": [
+    -1920,
+    -52,
+    0,
+    1028
+   ],
+   "scale": 100
+  }
+ ],
+ "rows": [
+  {
+   "target": [
+    2,
+    2
+   ],
+   "injectedCursor": [
+    2,
+    2
+   ],
+   "hookXy": [
+    2,
+    2
+   ],
+   "physical": [
+    2,
+    2
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    1917,
+    2
+   ],
+   "injectedCursor": [
+    1917,
+    2
+   ],
+   "hookXy": [
+    1917,
+    2
+   ],
+   "physical": [
+    1917,
+    2
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    2,
+    1077
+   ],
+   "injectedCursor": [
+    2,
+    1077
+   ],
+   "hookXy": [
+    2,
+    1077
+   ],
+   "physical": [
+    2,
+    1077
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    1917,
+    1077
+   ],
+   "injectedCursor": [
+    1917,
+    1077
+   ],
+   "hookXy": [
+    1917,
+    1077
+   ],
+   "physical": [
+    1917,
+    1077
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    960,
+    540
+   ],
+   "injectedCursor": [
+    960,
+    540
+   ],
+   "hookXy": [
+    960,
+    540
+   ],
+   "physical": [
+    960,
+    540
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    -1918,
+    -50
+   ],
+   "injectedCursor": [
+    -1919,
+    -50
+   ],
+   "hookXy": [
+    -1919,
+    -50
+   ],
+   "physical": [
+    -1919,
+    -50
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    -1,
+    0
+   ]
+  },
+  {
+   "target": [
+    -3,
+    -50
+   ],
+   "injectedCursor": [
+    -3,
+    -50
+   ],
+   "hookXy": [
+    -3,
+    -50
+   ],
+   "physical": [
+    -3,
+    -50
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    -1918,
+    1025
+   ],
+   "injectedCursor": [
+    -1919,
+    1025
+   ],
+   "hookXy": [
+    -1919,
+    1025
+   ],
+   "physical": [
+    -1919,
+    1025
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    -1,
+    0
+   ]
+  },
+  {
+   "target": [
+    -3,
+    1025
+   ],
+   "injectedCursor": [
+    -3,
+    1025
+   ],
+   "hookXy": [
+    -3,
+    1025
+   ],
+   "physical": [
+    -3,
+    1025
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    -960,
+    488
+   ],
+   "injectedCursor": [
+    -960,
+    488
+   ],
+   "hookXy": [
+    -960,
+    488
+   ],
+   "physical": [
+    -960,
+    488
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    -1919,
+    -51
+   ],
+   "injectedCursor": [
+    -1920,
+    -51
+   ],
+   "hookXy": [
+    -1920,
+    -51
+   ],
+   "physical": [
+    -1920,
+    -51
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    -1,
+    0
+   ]
+  },
+  {
+   "target": [
+    1918,
+    1078
+   ],
+   "injectedCursor": [
+    1918,
+    1078
+   ],
+   "hookXy": [
+    1918,
+    1078
+   ],
+   "physical": [
+    1918,
+    1078
+   ],
+   "hookEqualsPhysical": true,
+   "deltaFromTarget": [
+    0,
+    0
+   ]
+  },
+  {
+   "target": [
+    -1919,
+    1078
+   ],
+   "injectedCursor": [
+    0,
+    1078
+   ],
+   "hookXy": [
+    -1920,
+    1078
+   ],
+   "physical": [
+    0,
+    1078
+   ],
+   "hookEqualsPhysical": false,
+   "deltaFromTarget": [
+    1919,
+    0
+   ]
+  },
+  {
+   "target": [
+    1918,
+    -51
+   ],
+   "injectedCursor": [
+    1918,
+    0
+   ],
+   "hookXy": [
+    1918,
+    -51
+   ],
+   "physical": [
+    1918,
+    0
+   ],
+   "hookEqualsPhysical": false,
+   "deltaFromTarget": [
+    0,
+    51
+   ]
+  }
+ ],
+ "summary": {
+  "points": 14,
+  "hookMatchesPhysical": 12,
+  "exactTarget": 9,
+  "negativeTargets": 8,
+  "negativeCaptured": 8,
+  "maxAbsDelta": 1919
+ }
+}
