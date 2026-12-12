@@ -374,6 +374,21 @@ async function scenNoop(ctx, sec) {
   return finalize(cap, { requested: 0, accepted: 0, per: {}, aborted: 0, reason: 'no-inject', elapsedMs: sec * 1000, hz: 0 }, mem, { noop: true, seconds: sec, idleMsBeforeStart: idle.idleMs, externalEvents: cap.events.length });
 }
 
+async function scenPhaseB(ctx, sec) {
+  // Phase B：纯采集、零注入；硬超时自停，不依赖 Ctrl+C/Esc
+  const started = new Date().toISOString();
+  const cap = new Capture(ctx.uiohook, { storePath: path.join(TMP, `events-${ctx.name}.jsonl`) }).ready();
+  await sleep(300);
+  const mem = [memSample()]; const timer = setInterval(() => mem.push(memSample()), 1000);
+  await sleep(sec * 1000);
+  clearInterval(timer); cap.stop(); mem.push(memSample());
+  if (global.gc) { global.gc(); await sleep(200); mem.push(memSample()); }
+  await cap.flush();
+  return finalize(cap, { requested: 0, accepted: 0, per: {}, aborted: 0, reason: 'phase-b-capture-only', elapsedMs: sec * 1000, hz: 0 }, mem, {
+    phaseB: true, injection: 'none', startedAtIso: started, plannedSeconds: sec, hardStopSeconds: sec, stoppedBy: 'hard-timeout',
+  });
+}
+
 async function scenPaircheck(ctx, hz, n) {
   return scenMeasure(ctx, buildKbdRate(hz, n), { timeoutMs: 120000, tailMs: 1200 });
 }
@@ -398,7 +413,7 @@ async function main(rawArgv) {
   const base = { scenario, runtime, nodeModulesAbi: process.versions.modules, runId: RUN_ID, tmp: TMP, uiohookPath: ctx.uiohook, hwnd: ctx.hwnd };
   let result = base;
   try {
-    if (!ctx.hwnd && !scenario.startsWith('synthetic:') && !scenario.startsWith('noop:')) throw new Error('missing --hwnd');
+    if (!ctx.hwnd && !scenario.startsWith('synthetic:') && !scenario.startsWith('noop:') && !scenario.startsWith('phaseb:')) throw new Error('missing --hwnd');
     if (scenario === 'type') result = { ...base, ...(await scenMeasure(ctx, planType(ctx.text, 30))) };
     else if (scenario === 'keymix') result = { ...base, ...(await scenMeasure(ctx, [...planType('abcdefghij', 25), ...buildShiftPlan()])) };
     else if (scenario === 'click') result = { ...base, ...(await scenMeasure(ctx, buildClick(5))) };
@@ -415,6 +430,8 @@ else if (scenario === 'burst') {
       const n = Number(args.n || 500); const plan = [];
       for (let i = 0; i < n; i++) plan.push('0 MOVEPX ' + (700 + (i % 50)) + ' 400');
       result = { ...base, n, ...(await scenMeasure(ctx, plan, { timeoutMs: 60000, tailMs: 800 })) };
+    } else if (scenario.startsWith('phaseb:')) {
+      result = { ...base, ...(await scenPhaseB(ctx, +scenario.split(':')[1])) };
     } else if (scenario.startsWith('noop:')) {
       result = { ...base, ...(await scenNoop(ctx, +scenario.split(':')[1])) };
     } else if (scenario.startsWith('kbdrate:')) {
