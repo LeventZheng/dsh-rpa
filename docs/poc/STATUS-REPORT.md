@@ -19,7 +19,7 @@
 | W0 | POC-02、POC-16 | 已收口（有遗留） | 02 存储；16 Bundle/执行单元/IPC/HUD（内建部分 PARTIAL/BLOCKED） |
 | W1 | POC-09 | 已收口（含 1 项独立 FAIL） | 采集、长稳、Phase B；键盘高频注入 FAIL |
 | W2 | POC-13、POC-14 | A 阶段冻结 | 13：9 PASS / 1 NOT TESTED；14：9 PASS / 3 NOT TESTED；B/C 与人工项待补 |
-| W3 | POC-03 | **方案设计（本轮）** | 中文 IME 文本与敏感信息；实验未开始 |
+| W3 | POC-03 | **A 阶段完成** | 中文 IME 文本与敏感信息；A 阶段结果 `POC-03-result.md`，B 阶段待人工输入验证 |
 | W4 | POC-12（+ POC-08 草稿恢复） | NOT STARTED | 崩溃恢复、安全释放；吸收 POC-08 草稿恢复子项 |
 | W5 | POC-10（+ POC-08 热键/过滤） | NOT STARTED | 回放授权与安全校验；吸收 POC-08 全局热键与控制事件过滤 |
 | W6 | POC-15（+ POC-08 紧急停止） | NOT STARTED | 回放引擎；吸收 POC-08 紧急停止响应 |
@@ -35,7 +35,7 @@
 | 13 | 键盘规范化（键码/配对/字符） | `POC-13-plan.md` | ✅ `POC-13-result.md`（A 阶段） | `poc/poc-13/` | `6dfdb6a` | 9 / 0 / 0 / 1 |
 | 14 | 坐标与 DPI | `POC-14-plan.md` | ✅ `POC-14-result.md`（A 阶段） | `poc/poc-14/` | `a6e7c23` | 9 / 0 / 0 / 3 |
 | 16 | Bundle/执行单元/IPC/HUD | `POC-16-architecture-and-execution-unit.md` | ✅ `POC-16-result.md` | `poc/poc-16/` | `cdcee59` | 4 / 6 / 1 / 2 |
-| 03 | 中文输入与敏感信息 | `POC-03-ime-and-sensitive.md`、`POC-03-plan.md`（本轮） | ❌ | ❌ | — | NOT STARTED |
+| 03 | 中文输入与敏感信息 | `POC-03-ime-and-sensitive.md`、`POC-03-plan.md`、`POC-03-result.md`（A 阶段） | ❌ | ❌ | — | A PHASE DONE / B PENDING |
 | 05 | 插件共存与外部活动检测 | `POC-05-coexistence.md` | ❌ | ❌ | — | NOT STARTED |
 | 06 | UI 控制面 | `POC-06-ui-surface.md` | ❌ | ❌ | — | NOT STARTED |
 | 08 | 触发语义/热键过滤/录制草稿 | `POC-08-triggers-and-draft.md` | ❌（子项拆入 W4/W5/W6/W8，最终仍出独立验收报告） | ❌ | — | NOT STARTED（已排期） |

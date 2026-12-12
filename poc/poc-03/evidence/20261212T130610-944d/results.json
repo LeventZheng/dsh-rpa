@@ -1,0 +1,508 @@
+{
+  "runId": "20261212T130610-944d",
+  "startedAt": "2026-12-12T13:06:10.697Z",
+  "env": {
+    "cwd": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-03",
+    "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T130610",
+    "node": "v26.14.0",
+    "os": "Windows 11 Pro"
+  },
+  "logic": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "results": [
+      {
+        "name": "replace-ok",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "replace-no-duplicate",
+        "ok": true,
+        "detail": "abc"
+      },
+      {
+        "name": "replace-shrinks",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "reject-text-mismatch",
+        "ok": true,
+        "detail": "text-mismatch"
+      },
+      {
+        "name": "reject-range-not-aligned",
+        "ok": true,
+        "detail": "range-not-aligned"
+      },
+      {
+        "name": "partial-replace",
+        "ok": true,
+        "detail": "abc"
+      },
+      {
+        "name": "manual-password",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-privacy-pause",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-unreliable-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-password-rejects-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-unreliable-rejects-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-bad-reason-throws",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-password",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-privacy-pause",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-unreliable",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-keys",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-password-no-inject",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "target-inside",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "target-gap-rejected",
+        "ok": true,
+        "detail": ""
+      }
+    ]
+  },
+  "sentinel": {
+    "hwnd": null,
+    "textHash": "26a448b0",
+    "leak": false
+  },
+  "apps": [
+    {
+      "name": "notepad",
+      "status": "NOT-STARTED",
+      "note": "Win32/UWP 记事本 + 预置文本"
+    },
+    {
+      "name": "chrome-app",
+      "status": "NOT-STARTED",
+      "note": "Chrome --app 本地测试页（input/textarea/contenteditable）"
+    },
+    {
+      "name": "vscode",
+      "status": "NOT-STARTED",
+      "note": "VS Code 空白测试文件"
+    },
+    {
+      "name": "testwin2-selfdrawn",
+      "hwnd": 2621520,
+      "note": "自绘编辑框（无标准 Edit）",
+      "real": false,
+      "elements": 7,
+      "textPattern": 0,
+      "valuePattern": 0,
+      "passwordElements": 0,
+      "readableText": false,
+      "readableValue": false,
+      "textLen": -1,
+      "valLen": -1,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "POC03 Custom Editor (self-drawn)",
+          "aid": "",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            80,
+            80,
+            640,
+            220
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "76617974",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            88,
+            111,
+            624,
+            181
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "TitleBar",
+          "name": "POC03 Custom Editor (self-drawn)",
+          "aid": "TitleBar",
+          "cls": "",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            88,
+            88,
+            624,
+            23
+          ]
+        },
+        {
+          "depth": 2,
+          "ct": "MenuBar",
+          "name": "ϵͳ�˵���",
+          "aid": "",
+          "cls": "",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            88,
+            88,
+            22,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "name": "testwin3-winforms",
+      "hwnd": 15862148,
+      "note": "WinForms TextBox（含 UseSystemPasswordChar）",
+      "real": false,
+      "elements": 10,
+      "textPattern": 1,
+      "valuePattern": 1,
+      "passwordElements": 1,
+      "readableText": true,
+      "readableValue": true,
+      "textLen": 16,
+      "valLen": 16,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "POC03 Std Editor (WinForms)",
+          "aid": "",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            120,
+            120,
+            560,
+            240
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Text",
+          "name": "normal:",
+          "aid": "1579100",
+          "cls": "WindowsForms10.STATIC.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            144,
+            167,
+            480,
+            20
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Edit",
+          "name": "normal:",
+          "aid": "3873758",
+          "cls": "WindowsForms10.EDIT.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": 16,
+          "textHash": "b65d51fd",
+          "valLen": 16,
+          "valMode": 1,
+          "valHash": "b65d51fd",
+          "rect": [
+            144,
+            189,
+            480,
+            21
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Text",
+          "name": "password (UseSystemPasswordChar):",
+          "aid": "82319082",
+          "cls": "WindowsForms10.STATIC.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            144,
+            227,
+            480,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "name": "terminal-cmd",
+      "status": "NOT-STARTED",
+      "note": "cmd/conhost 终端文本"
+    }
+  ],
+  "passwords": [
+    {
+      "app": "winforms-usepschar",
+      "expected": true,
+      "detected": true,
+      "detail": [
+        {
+          "cls": "WindowsForms10.EDIT.app.0.34f5582_r6_ad1",
+          "pw": true,
+          "valMode": 0
+        }
+      ],
+      "note": "UseSystemPasswordChar=true 的 TextBox"
+    },
+    {
+      "app": "selfdrawn-masked",
+      "expected": false,
+      "detected": false,
+      "detail": [
+        {
+          "ct": "Window",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Pane",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "TitleBar",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "MenuBar",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Button",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Button",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Button",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        }
+      ],
+      "note": "自绘掩码字段：IsPassword=false 且无文本能力 → 说明 IsPassword 不能作为敏感输入的唯一判据"
+    }
+  ],
+  "clipboard": {
+    "before": {
+      "seq": 13242,
+      "formats": [],
+      "hasText": false,
+      "textLen": -1,
+      "openWindow": false
+    },
+    "mode": "full-cycle-empty-clipboard",
+    "steps": [
+      {
+        "step": "write-empty-backup",
+        "result": {
+          "error": "FileNotFoundException: δ���ҵ��ļ���C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T130610\\clip-backup.txt����"
+        }
+      },
+      {
+        "step": "write-test-a",
+        "result": {
+          "ok": false,
+          "error": "ThreadStateException"
+        }
+      },
+      {
+        "step": "seq-after-write",
+        "result": {
+          "changed": false,
+          "seq": 13242,
+          "baseline": 13242
+        }
+      },
+      {
+        "step": "nontext-guard",
+        "result": {
+          "hasText": false,
+          "formats": 0,
+          "refuse": true
+        }
+      },
+      {
+        "step": "external-write-b",
+        "result": {
+          "ok": false,
+          "error": "ThreadStateException"
+        },
+        "seqB": {
+          "seq": 13242
+        }
+      },
+      {
+        "step": "stale-restore-check",
+        "expected": "external change detected, must not silently overwrite",
+        "seqAtB": 13242,
+        "seqAfterStale": 13242,
+        "result": {
+          "ok": false,
+          "error": "ThreadStateException"
+        }
+      },
+      {
+        "step": "cleanup-clear",
+        "result": {
+          "seq": 13245,
+          "formats": [],
+          "hasText": false,
+          "textLen": -1,
+          "openWindow": false
+        }
+      }
+    ]
+  },
+  "audit": {
+    "scanned": 43,
+    "needles": 6,
+    "hits": [
+      {
+        "file": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-03\\run.mjs",
+        "needle": "POC3-PW-"
+      },
+      {
+        "file": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-03\\run.mjs",
+        "needle": "POC3-PAUSE…"
+      },
+      {
+        "file": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-03\\testpage-pw.html",
+        "needle": "POC3-PW-"
+      },
+      {
+        "file": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-03\\testpage.html",
+        "needle": "POC3-PW-"
+      },
+      {
+        "file": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T130610\\clip-b.txt",
+        "needle": "610-944d"
+      },
+      {
+        "file": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T130610\\clip-backup.txt",
+        "needle": "610-944d"
+      },
+      {
+        "file": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T130610\\sentinel.txt",
+        "needle": "610-944d"
+      }
+    ]
+  },
+  "cleanup": {
+    "killed": [
+      "testwin2",
+      "testwin3"
+    ],
+    "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T130610"
+  }
+}

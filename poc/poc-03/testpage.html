@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>POC-03 UIA Test Page</title>
+<style>body{font-family:Segoe UI;padding:24px}input,textarea,div[contenteditable]{display:block;margin:8px 0 16px;width:420px;font-size:14px;padding:6px}
+div[contenteditable]{min-height:60px;border:1px solid #888}</style>
+</head>
+<body>
+<h1>POC-03 UIA Test Page</h1>
+<label>normal input</label>
+<input id="i1" type="text" value="hello-uia-normal">
+<label>textarea</label>
+<textarea id="ta">line-a
+line-b</textarea>
+<label>contenteditable</label>
+<div id="ce" contenteditable="true">contenteditable-seed</div>
+<label>password (not autofocused here)</label>
+<input id="pw" type="password" value="POC3-PW-placeholder">
+<p id="hint">用于 UIA 能力探测；不含真实数据。</p>
+</body>
+</html>

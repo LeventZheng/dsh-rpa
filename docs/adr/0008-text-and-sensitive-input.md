@@ -24,6 +24,15 @@
 15. **明确记录已知限制**：UIA 无法保证识别所有敏感输入场景，不承诺自动保护全部敏感信息。
 16. 上述能力纳入 POC 验收。
 
+## POC 验证（POC-03 A 阶段，2026-12-12）
+
+- 详见 `docs/poc/POC-03-result.md`（Run `20261212T131715-9274`）。
+- Chrome / Electron：web 内容只存在于 `Chrome_RenderWidgetHostHWND` 子窗口；只探测顶层窗口只能拿到浏览器 UI（Chrome 158 实测 20 个元素）→ 记录器必须枚举子窗口后再取 Text/ValuePattern。
+- `IsPassword=true` 实测命中 WinForms `UseSystemPasswordChar` 与 Chrome `type=password`；自绘掩码字段报 `false` → 决定 15 的盲区已实测存在。
+- 密码元素可能仍暴露 ValuePattern（`valMode=1`）与 `textLen`；实现禁止读取其 Value 文本，长度是否只是掩码占位留 B 阶段确认。
+- 剪贴板：`GetClipboardSequenceNumber` 变化即拒绝恢复；非文本格式 `refuse=true`；哨兵实验（记事本正文 hash）未发现跨窗口文本泄漏。
+- 文本事件折叠规则（范围不对齐 / 字符与文本不一致即拒绝）已在纯逻辑层验证：20/20 断言通过。
+
 ## 后果
 
 - 因为文本事件与按键事件同处一个流，「同一段输入」有两种表示——去重规则必须写进协议（例如：转为文本事件时必须同时标记被吞掉的按键区间），否则回放会双倍输入。

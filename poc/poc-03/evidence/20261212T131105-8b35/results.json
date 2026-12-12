@@ -1,0 +1,839 @@
+{
+  "runId": "20261212T131105-8b35",
+  "startedAt": "2026-12-12T13:11:05.765Z",
+  "env": {
+    "cwd": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-03",
+    "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T131105-8b35",
+    "node": "v26.14.0",
+    "os": "Windows 11 Pro"
+  },
+  "logic": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "results": [
+      {
+        "name": "replace-ok",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "replace-no-duplicate",
+        "ok": true,
+        "detail": "abc"
+      },
+      {
+        "name": "replace-shrinks",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "reject-text-mismatch",
+        "ok": true,
+        "detail": "text-mismatch"
+      },
+      {
+        "name": "reject-range-not-aligned",
+        "ok": true,
+        "detail": "range-not-aligned"
+      },
+      {
+        "name": "partial-replace",
+        "ok": true,
+        "detail": "abc"
+      },
+      {
+        "name": "manual-password",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-privacy-pause",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-unreliable-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-password-rejects-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-unreliable-rejects-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "manual-bad-reason-throws",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-password",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-privacy-pause",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-text",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-unreliable",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-keys",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "plan-password-no-inject",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "target-inside",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "target-gap-rejected",
+        "ok": true,
+        "detail": ""
+      }
+    ]
+  },
+  "sentinel": {
+    "hwnd": 2033266,
+    "textHash": "60cdb5b9",
+    "leak": false
+  },
+  "apps": [
+    {
+      "name": "notepad",
+      "hwnd": 2033266,
+      "note": "Win32 Notepad with seeded text",
+      "real": true,
+      "elements": 14,
+      "textPattern": 1,
+      "valuePattern": 1,
+      "passwordElements": 0,
+      "readableText": true,
+      "readableValue": true,
+      "textLen": 32,
+      "valLen": 32,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "normal-target.txt - Notepad",
+          "aid": "",
+          "cls": "Notepad",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            428,
+            185,
+            852,
+            745
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "NotepadTextBox",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            434,
+            260,
+            840,
+            632
+          ]
+        },
+        {
+          "depth": 2,
+          "ct": "Document",
+          "name": "�ı��༭��",
+          "aid": "",
+          "cls": "RichEditD2DPT",
+          "pw": false,
+          "offscreen": false,
+          "textLen": 32,
+          "textHash": "eef2adbc",
+          "valLen": 32,
+          "valMode": 1,
+          "valHash": "eef2adbc",
+          "rect": [
+            434,
+            260,
+            840,
+            632
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "Microsoft.UI.Content.DesktopChildSiteBridge",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            474,
+            195,
+            624,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chrome-app",
+      "hwnd": 110169112,
+      "note": "Chrome app window on local test page (input/textarea/contenteditable)",
+      "real": true,
+      "elements": 4,
+      "textPattern": 0,
+      "valuePattern": 0,
+      "passwordElements": 0,
+      "readableText": true,
+      "readableValue": true,
+      "textLen": 20,
+      "valLen": 47,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "POC-03 UIA Test Page",
+          "aid": "",
+          "cls": "Chrome_WidgetWin_1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            10,
+            10,
+            945,
+            1012
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "Intermediate D3D Window",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            18,
+            10,
+            929,
+            1004
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "POC-03 UIA Test Page",
+          "aid": "",
+          "cls": "BrowserRootView",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            18,
+            10,
+            929,
+            1004
+          ]
+        },
+        {
+          "depth": 2,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "NonClientView",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            18,
+            10,
+            929,
+            1004
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vscode",
+      "hwnd": 17315414,
+      "note": "VS Code with a blank test file",
+      "real": true,
+      "elements": 4,
+      "textPattern": 0,
+      "valuePattern": 0,
+      "passwordElements": 0,
+      "readableText": false,
+      "readableValue": true,
+      "textLen": -1,
+      "valLen": 161,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "poc03-blank.txt - Visual Studio Code",
+          "aid": "",
+          "cls": "Chrome_WidgetWin_1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            2272,
+            140,
+            1216,
+            808
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "Intermediate D3D Window",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            2280,
+            140,
+            1200,
+            800
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "poc03-blank.txt - Visual Studio Code",
+          "aid": "",
+          "cls": "RootView",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            2280,
+            140,
+            1200,
+            800
+          ]
+        },
+        {
+          "depth": 2,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "NonClientView",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            2280,
+            140,
+            1200,
+            800
+          ]
+        }
+      ]
+    },
+    {
+      "name": "testwin2-selfdrawn",
+      "hwnd": 39143640,
+      "note": "Self-drawn editor without standard Edit control",
+      "real": false,
+      "elements": 7,
+      "textPattern": 0,
+      "valuePattern": 0,
+      "passwordElements": 0,
+      "readableText": false,
+      "readableValue": false,
+      "textLen": -1,
+      "valLen": -1,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "POC03 Custom Editor (self-drawn)",
+          "aid": "",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            80,
+            80,
+            640,
+            220
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "2766408",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            88,
+            111,
+            624,
+            181
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "TitleBar",
+          "name": "POC03 Custom Editor (self-drawn)",
+          "aid": "TitleBar",
+          "cls": "",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            88,
+            88,
+            624,
+            23
+          ]
+        },
+        {
+          "depth": 2,
+          "ct": "MenuBar",
+          "name": "ϵͳ�˵���",
+          "aid": "",
+          "cls": "",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            88,
+            88,
+            22,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "name": "testwin3-winforms",
+      "hwnd": 15550710,
+      "note": "WinForms TextBox incl. UseSystemPasswordChar",
+      "real": false,
+      "elements": 10,
+      "textPattern": 1,
+      "valuePattern": 1,
+      "passwordElements": 1,
+      "readableText": true,
+      "readableValue": true,
+      "textLen": 16,
+      "valLen": 16,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "POC03 Std Editor (WinForms)",
+          "aid": "",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            120,
+            120,
+            560,
+            240
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Text",
+          "name": "normal:",
+          "aid": "68886524",
+          "cls": "WindowsForms10.STATIC.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            144,
+            167,
+            480,
+            20
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Edit",
+          "name": "normal:",
+          "aid": "14765606",
+          "cls": "WindowsForms10.EDIT.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": 16,
+          "textHash": "b65d51fd",
+          "valLen": 16,
+          "valMode": 1,
+          "valHash": "b65d51fd",
+          "rect": [
+            144,
+            189,
+            480,
+            21
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Text",
+          "name": "password (UseSystemPasswordChar):",
+          "aid": "12989670",
+          "cls": "WindowsForms10.STATIC.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            144,
+            227,
+            480,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "name": "terminal-cmd",
+      "hwnd": 471958,
+      "note": "cmd/conhost terminal text",
+      "real": true,
+      "elements": 10,
+      "textPattern": 0,
+      "valuePattern": 0,
+      "passwordElements": 0,
+      "readableText": true,
+      "readableValue": false,
+      "textLen": 366,
+      "valLen": -1,
+      "sentinelLeak": false,
+      "sample": [
+        {
+          "depth": 0,
+          "ct": "Window",
+          "name": "POC03-TERM ",
+          "aid": "",
+          "cls": "CASCADIA_HOSTING_WINDOW_CLASS",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            148,
+            156,
+            1129,
+            635
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "DRAG_BAR_WINDOW_CLASS",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            473,
+            157,
+            796,
+            40
+          ]
+        },
+        {
+          "depth": 1,
+          "ct": "Pane",
+          "name": "",
+          "aid": "",
+          "cls": "Windows.UI.Input.InputSite.WindowClass",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            156,
+            157,
+            1113,
+            626
+          ]
+        },
+        {
+          "depth": 2,
+          "ct": "Tab",
+          "name": "",
+          "aid": "TabView",
+          "cls": "Microsoft.UI.Xaml.Controls.TabView",
+          "pw": false,
+          "offscreen": false,
+          "textLen": -1,
+          "valLen": -1,
+          "valMode": 0,
+          "rect": [
+            156,
+            165,
+            317,
+            32
+          ]
+        }
+      ]
+    }
+  ],
+  "passwords": [
+    {
+      "app": "winforms-usepschar",
+      "expected": true,
+      "detected": true,
+      "detail": [
+        {
+          "cls": "WindowsForms10.EDIT.app.0.34f5582_r6_ad1",
+          "pw": true,
+          "valMode": 0
+        }
+      ],
+      "note": "TextBox with UseSystemPasswordChar=true"
+    },
+    {
+      "app": "chrome-html-password",
+      "expected": true,
+      "detected": false,
+      "detail": [],
+      "note": "autofocus type=password; no keys injected"
+    },
+    {
+      "app": "selfdrawn-masked",
+      "expected": false,
+      "detected": false,
+      "detail": [
+        {
+          "ct": "Window",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Pane",
+          "cls": "WindowsForms10.Window.8.app.0.34f5582_r6_ad1",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "TitleBar",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "MenuBar",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Button",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Button",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        },
+        {
+          "ct": "Button",
+          "cls": "",
+          "pw": false,
+          "textLen": -1,
+          "valMode": 0
+        }
+      ],
+      "note": "self-drawn masked field: IsPassword=false and no text capability"
+    }
+  ],
+  "clipboard": {
+    "before": {
+      "seq": 13245,
+      "formats": [],
+      "hasText": false,
+      "textLen": -1,
+      "openWindow": false
+    },
+    "mode": "full-cycle-empty-clipboard",
+    "steps": [
+      {
+        "step": "write-empty-backup",
+        "result": {
+          "ok": true,
+          "seqBefore": 13245,
+          "seqAfter": 13255,
+          "len": 0,
+          "hash": "e3b0c442"
+        }
+      },
+      {
+        "step": "write-test-a",
+        "result": {
+          "ok": true,
+          "seqBefore": 13255,
+          "seqAfter": 13265,
+          "len": 33,
+          "hash": "ad097d8b"
+        }
+      },
+      {
+        "step": "seq-after-write",
+        "result": {
+          "changed": false,
+          "seq": 13265,
+          "baseline": 13265
+        }
+      },
+      {
+        "step": "nontext-guard",
+        "result": {
+          "hasText": true,
+          "formats": 3,
+          "refuse": false
+        }
+      },
+      {
+        "step": "external-write-b",
+        "result": {
+          "ok": true,
+          "seqBefore": 13265,
+          "seqAfter": 13275,
+          "len": 42,
+          "hash": "3420814b"
+        }
+      },
+      {
+        "step": "stale-restore-check",
+        "expected": "external change detected, must not silently overwrite",
+        "seqAtB": 13275,
+        "seqAfterStale": 13285,
+        "result": {
+          "ok": true,
+          "seqBefore": 13275,
+          "seqAfter": 13285,
+          "len": 33,
+          "hash": "ad097d8b"
+        }
+      },
+      {
+        "step": "cleanup-clear",
+        "result": {
+          "seq": 13288,
+          "formats": [],
+          "hasText": false,
+          "textLen": -1,
+          "openWindow": false
+        }
+      }
+    ]
+  },
+  "audit": {
+    "scanned": 33,
+    "needles": 5,
+    "hits": []
+  },
+  "cleanup": {
+    "killed": [
+      "notepad",
+      "chrome",
+      "vscode",
+      "testwin2",
+      "testwin3",
+      "terminal",
+      "chrome-pw"
+    ],
+    "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc03-20261212T131105-8b35"
+  }
+}
