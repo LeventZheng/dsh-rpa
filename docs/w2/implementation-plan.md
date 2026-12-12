@@ -1,4 +1,4 @@
-# W2 实施方案（草案 v1，待评审）
+# MVP 实施里程碑（M0–M7，草案 v2 · 未授权）
 
 > 状态：**草案**。依据 ADR-0001..0014、`docs/DECISION-SUMMARY.md`、`docs/poc/*-result.md`、`docs/poc/POC-PLAN.md`。
 > 本方案只覆盖 W2（核心引擎与最小可用面）；W3（上下文捕获）、W4（缓冲/性能加固）、W5（打包分发）另行出方案。
@@ -8,16 +8,16 @@
 
 | 里程碑 | 交付内容 | 退出条件（可验证） |
 | --- | --- | --- |
-| W2.0 基础决策 spike（0.5d） | ① `SendInput` 调用方式；② 全局热键注册方式；③ 单包双条目加载 | 三个 spike 各有一个 `spikes/` 下可复跑脚本 + 结论写入本文件附录 |
-| W2.1 骨架 + 依赖规则（1d） | `src/{core,host,client,surfaces,shared}` 目录、TS 工程、lint 依赖规则、`core` 单元测试跑通 | `pnpm test` 通过；`core` 反向依赖检查失败用例存在 |
-| W2.2 协议 + 存储（2d） | `core/protocol`（schema v1 + 校验器）、`core/storage`（UUID 目录、原子写、schema 迁移、只读/ENOSPC 报错） | 用 POC-02 的六个场景做集成测试全绿 |
-| W2.3 采集 + 规范化（3d） | `core/capture`（uiohook 包装、有界缓冲、JSONL 落盘）、`core/platform/win32`（键码、坐标、窗口身份）、`Normalizer` | 真实录制产出可回放事件流；配对/顺序/时钟断言同 POC-09/13 |
-| W2.4 回放引擎（3d） | `core/replay`（绝对时间轴、Injected State、安全释放）、`core/execution`（执行单元封装） | POC-15 的 20 个场景在 `node` 环境下通过 ≥ 18/20 |
-| W2.5 Host Service + 6 工具（2d） | 授权门、任务锁、状态机、六工具注册、返回脱敏 | 工具集成测试：未授权拒绝、过期拒绝、taskId 校验 |
-| W2.6 三表面（3d） | Dock（client 插件）、HUD（独立窗口）、托盘 + 六态同步 | 手动验收清单（见 §7）通过 |
-| W2.7 集成收口（1d） | 端到端：录制→保存→回放→中止→崩溃恢复 | `docs/poc/POC-11×12×15` 的 E2E 子集通过 |
+| M0 基础决策 spike（0.5d） | ① `SendInput` 调用方式；② 全局热键注册方式；③ 单包双条目加载 | 三个 spike 各有一个 `spikes/` 下可复跑脚本 + 结论写入本文件附录 |
+| M1 骨架 + 依赖规则（1d） | `src/{core,host,client,surfaces,shared}` 目录、TS 工程、lint 依赖规则、`core` 单元测试跑通 | `pnpm test` 通过；`core` 反向依赖检查失败用例存在 |
+| M2 协议 + 存储（2d） | `core/protocol`（schema v1 + 校验器）、`core/storage`（UUID 目录名 + 每 Workflow 一个 JSON 文件（ADR-0005）、原子写、只读/ENOSPC 报错、schema 版本检测与拒绝——**不做迁移器**） | 用 POC-02 的六个场景做集成测试全绿 |
+| M3 采集 + 规范化（3d） | `core/capture`（uiohook 包装、有界缓冲、JSONL 落盘）、`core/platform/win32`（键码、坐标、窗口身份）、`Normalizer` | 真实录制产出可回放事件流；配对/顺序/时钟断言同 POC-09/13 |
+| M4 回放引擎（3d） | `core/replay`（绝对时间轴、Injected State、安全释放）、`core/execution`（执行单元封装） | POC-15 场景在 `node` 环境下全部 PASS，或经评审明确降级（不设数量门槛） |
+| M5 Host Service + 6 工具（2d） | 授权门、任务锁、状态机、六工具注册、返回脱敏 | 工具集成测试：未授权拒绝、过期拒绝、taskId 校验 |
+| M6 三表面（3d） | Dock（client 插件）、HUD（独立窗口）、托盘 + 六态同步 | 手动验收清单（见 §7）通过 |
+| M7 集成收口（1d） | 端到端：录制→保存→回放→中止→崩溃恢复 | `docs/poc/POC-11×12×15` 的 E2E 子集通过 |
 
-合计 ≈15.5 人日（单人）。**W2.0 的三个 spike 必须先做**，任一失败都会改变 W2.3/W2.4 的实现选型。
+合计 ≈15.5 人日（单人）。**M0 的三个 spike 必须先做**，任一失败都会改变 M3/M4 的实现选型。
 
 ## 2. 目录与依赖方向（ADR-0014）
 
@@ -164,11 +164,11 @@ export interface RpaHostService {
 
 | # | 风险 | 处理 |
 | --- | --- | --- |
-| 1 | `SendInput` 单次 ~309ms（POC-09 §5.1） | W2.0 spike：确认本机 `SendInput` 阻塞是否随注入内容/环境变化；若不可消除，回放吞吐上限 ≈3 键/秒 → 必须在 UI 明示并向用户暴露错误码，不静默变慢 |
+| 1 | `SendInput` 单次 ~309ms（POC-09 §5.1） | M0 spike：确认本机 `SendInput` 阻塞是否随注入内容/环境变化；若不可消除，回放吞吐上限 ≈3 键/秒 → 必须在 UI 明示并向用户暴露错误码，不静默变慢 |
 | 2 | 3 项 NOT TESTED（鼠标 1000Hz、125%/175%） | W2 用实机抽样验证，失败只影响"高频/特殊缩放"边界，不阻塞主线 |
 | 3 | `libuiohook` 许可证（LGPL vs GPL） | **发布前必须定论**；W2 不打包二进制，先记录在 `docs/legal/` TODO |
-| 4 | HUD 在真实 DSH Host 内创建/IPC 未验证 | W2.6 首个任务就是 spike；失败按 ADR-0009 降级（托盘 + Dock 提示），不削弱紧急停止 |
-| 5 | 执行单元选型（Worker vs Child） | W2.4 前用 POC-15 紧急停止 + POC-12 崩溃恢复结论定 |
+| 4 | HUD 在真实 DSH Host 内创建/IPC 未验证 | M6 首个任务就是 spike；失败按 ADR-0009 降级（托盘 + Dock 提示），不削弱紧急停止 |
+| 5 | 执行单元选型（Worker vs Child） | M4 前用 POC-15 紧急停止 + POC-12 崩溃恢复结论定 |
 
 ## 7. 验收清单（W2 结束）
 

@@ -11,7 +11,7 @@
 | 1 | Hook 事件字段清单（`uiohook-napi` 1.5.5，Windows） | **PASS** | `evidence/20261212T1409-8b246e.json`（事件原样 JSON）|
 | 2 | KeyCode 语义与来源（VC_* / scan / VK） | **PASS** | 源码 `uiohook-napi/libuiohook/src/windows/input_helper.c:293-340`、`include/uiohook.h:236-293` + `evidence/map-20261212T1413-e32945.json` |
 | 3 | Down/Up 配对不依赖修饰键（Shift↓A↓Shift↑A↑） | **PASS** | `evidence/20261212T1407-7cb2e5.jsonl` 第 8-11 条；`capture-...-8b246e.json` 配对 keyPairs=39/39、0 未配对 |
-| 4 | 长按自动重复 vs 真正未配对 | **PARTIAL** | 未执行长按 2s 场景（B 阶段人工按键时采集）|
+| 4 | 长按自动重复 vs 真正未配对 | **PASS**（§7.2 复测改判） | A 长按 1.77s→40 次 down（40–46ms 重复）、Shift+A 1.06s→18 次、再 1.65s→36 次、5 次点按 80–100ms 各自成组、`unmatchedUp=0`（`evidence/longpress-20261212T1757-27dbf0.json`）|
 | 5 | 左右修饰键 / 扩展键 / 小键盘 / 功能键 / OEM 身份区分 | **PASS** | 映射表：RCTRL=0x0E1D、RALT=0xE038、RWIN=0xE05C、APPS=0xE05D、NUMPAD0=0x52、NUMPAD5=0x4C、OEM_102=0x56、MEDIA_PLAY=0xE022、VOLUME_UP=0xE030、BROWSER_BACK=0xE06A |
 | 6 | ToUnicodeEx 用前台线程键盘布局转换 | **PASS** | `kbdprobe map`：布局 zh-CN `0x08040804`=134481924（HKL 134481924 / 67699721=en-US），'a'→'a'、Shift+'a'→'A'、Caps+… 正确 |
 | 7 | ToUnicodeEx `wFlags bit2`（0x4）状态副作用 | **PASS** | 53 个键 × flags=0 / flags=4 两次输出**逐字节相同**，stateChanged=0，deadState 全 0（`kbdprobe matrix`，`evidence/20261212T1407-7cb2e5.jsonl`）|
