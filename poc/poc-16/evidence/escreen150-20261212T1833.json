@@ -1,0 +1,150 @@
+{
+ "ok": true,
+ "electron": "44.7.0",
+ "node": "24.21.0",
+ "displayCount": 2,
+ "primaryScale": 1.5,
+ "primaryBounds": {
+  "x": 0,
+  "y": 0,
+  "width": 1280,
+  "height": 720
+ },
+ "displays": [
+  {
+   "id": 1244929767,
+   "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720
+   },
+   "scaleFactor": 1.5
+  },
+  {
+   "id": 386781919,
+   "bounds": {
+    "x": 1280,
+    "y": 0,
+    "width": 1920,
+    "height": 1080
+   },
+   "scaleFactor": 1
+  }
+ ],
+ "geoMonitors": [
+  {
+   "device": "\\\\.\\DISPLAY35",
+   "monitor": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "work": [
+    0,
+    0,
+    1920,
+    1008
+   ],
+   "dpi": "144x144",
+   "scale": 150,
+   "flags": "primary"
+  },
+  {
+   "device": "\\\\.\\DISPLAY36",
+   "monitor": [
+    1920,
+    0,
+    3840,
+    1080
+   ],
+   "work": [
+    1920,
+    0,
+    3840,
+    1032
+   ],
+   "dpi": "96x96",
+   "scale": 100,
+   "flags": "secondary"
+  }
+ ],
+ "virtualDesktop": {
+  "x": 0,
+  "y": 0,
+  "w": 3840,
+  "h": 1080
+ },
+ "cursorBefore": {
+  "x": 389,
+  "y": 456
+ },
+ "placement": {
+  "injected": [
+   960,
+   540
+  ],
+  "geoInjected": {
+   "target": [
+    960,
+    540
+   ],
+   "norm": [
+    16388,
+    32798
+   ],
+   "sent": 1,
+   "inverse": [
+    960,
+    540
+   ],
+   "cursor": [
+    960,
+    540
+   ],
+   "physical": [
+    960,
+    540
+   ],
+   "dx": 0,
+   "dy": 0
+  },
+  "electronPoint": {
+   "x": 640,
+   "y": 360
+  },
+  "geoPhysical": [
+   640,
+   360
+  ],
+  "equal": true,
+  "dx": 0,
+  "dy": 0,
+  "restored": {
+   "target": [
+    389,
+    456
+   ],
+   "norm": [
+    6641,
+    27696
+   ],
+   "sent": 1,
+   "inverse": [
+    389,
+    456
+   ],
+   "cursor": [
+    389,
+    456
+   ],
+   "physical": [
+    389,
+    456
+   ],
+   "dx": 0,
+   "dy": 0
+  }
+ }
+}
