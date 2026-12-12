@@ -67,4 +67,17 @@
 
 - **A 阶段通过**：uiohook 采集坐标 = 物理像素，与 SendInput 的物理坐标系一致，混合 DPI（150%/100%）下 0px 误差，无需按屏换算即可作为内部坐标基准；
 - 逻辑坐标只在"格式化展示/窗口几何"时需要，换算必须逐显示器取 scale；
-- 未验证项：负坐标、125%/175%、Electron screen API、物理鼠标（均需人工或额外环境）。
+- 未验证项：负坐标、125%/175%、Electron screen API@150%、物理鼠标（均需人工或额外环境）。
+
+
+## 7. 追加：Electron `screen` API 对比（2026-12-12 18:05，100% 缩放）
+
+**装置**：`poc/poc-16/escreen.cjs`（Electron 44.7.0 主进程，`disableHardwareAcceleration`），读取 `screen.getAllDisplays()/getPrimaryDisplay()/getCursorScreenPoint()`；同一进程内用 `geo.exe move 960 540` 控制性摆放物理光标，再读 Electron 坐标与 `geo.exe logical` 的物理坐标比对。证据：`poc/poc-16/evidence/escreen-20261212T1805.json`。
+
+| 检查 | 结果 |
+|---|---|
+| 显示器枚举 | 2 块，DIP bounds = (0,0,1920×1080)、(1920,0,1920×1080)，`scaleFactor=1` |
+| `getCursorScreenPoint()` 坐标空间 | 注入物理 (960,540) → Electron (960,540)，与 `GetPhysicalCursorPos` **完全一致（Δ=0）** |
+| 虚拟桌面 | `geo` 报告 (0,0,3840×1080)，与 Electron 两台显示器 DIP 拼接一致 |
+
+**结论**：100% 缩放下 Electron `screen` API 返回 **DIP 坐标，与物理像素 1:1**；坐标协议可用"物理像素基准 + screen API 仅用于显示器枚举"落地。**150%/混合 DPI 下 Electron 返回的是 DIP（应等于物理/缩放），需切缩放后复测**（B 阶段人工项）。
