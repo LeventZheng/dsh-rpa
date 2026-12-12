@@ -34,7 +34,7 @@
 - 顺序与配对：全场景 nonMonotonic=0、orderChanged=0；拖拽序列 MOVE→DOWN→30×MOVE→UP 完整；键鼠 Down/Up 配对除个别串扰外完整。
 - 时钟：进程内 wall 偏移 +120s/−180s 下 rel 单调、顺序不变、wall 如实记录；真实系统时钟与休眠唤醒未测。
 - 体积推算（120 B/事件，非实测）：32 ev/s→1min 230 KB/10min 2.3 MB/30min 6.9 MB；1000 ev/s→1min 7.2 MB/10min 72 MB/30min 216 MB。
-- 未决：30 分钟连续录制未跑（需无操作窗口）；键盘注入被本机环境限速 ~3.2 ev/s（见 POC-09-result §5.1、§7）。
+- 未决：键盘注入被本机环境限速 ~3.2 ev/s（见 POC-09-result §5.1、§7）。30 分钟连续录制已于 2026-12-12 完成（见下「长稳」）。
 
 ### 补充实验（2026-12-12，用户授权，详情见 POC-09-result §9）
 
@@ -47,3 +47,8 @@
 - 真实硬件键鼠事件可被 `uiohook-napi` 完整采集：240 s、2729 事件（MOUSE_MOVE 2231、WHEEL 121、DOWN 45、UP 45、CLICK 41、KEY_DOWN 123、KEY_UP 123）；鼠标 45 对、键盘 115 对，**未配对 0**，`nonMonotonic=0`、`duplicateTimestamps=0`、`lateAfterStop=0`；122.7 B/事件；RSS 65.2→66.7 MB、heap 5.6→6.6 MB。
 - 修正一处分析缺陷：配对键曾包含 `shift` 状态，导致「按下 shift=true、抬起 shift=false」的同一物理键被误报为 8 对未配对（POC-09 `pairReport` 已改为仅按 keycode 配对）。
 - 前台监视提供两种模式：严格（切走即停，本轮 3 次真实触发验证保护有效）与宽容（只记 `SWITCH`，用于操作者读指令时必须切窗口的物理输入实验）。
+### 长稳（2026-12-12，Node 26.14.0 与 Electron 44.7.0-as-Node 各 4 项）
+
+- 空闲：10/30 分钟 CPU 均值 0.14–0.27%、RSS 增长 1.3–6.0 MB、heap 增长 <1.9 MB——全局 Hook 常驻成本可忽略。
+- 负载（100 ev/s 注入）：CPU ≈100%（单线程饱和）；RSS/heap 随**事件数**线性增长 ≈230 B/事件（Node）、≈170 B/事件（Electron），180k 事件时 heap 46.3 MB / 31.1 MB；`stored == captured` 全部落盘。
+- 容量边界：1000 ev/s × 30 分钟 ≈ 180 万事件 → Node 约 400 MB heap。MVP 必须限制内存内保留量或边写边释放；已登记为 POC-15 风险 #15，交 W4 缓冲策略。

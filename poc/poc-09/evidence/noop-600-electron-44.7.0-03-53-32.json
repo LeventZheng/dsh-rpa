@@ -1,0 +1,79 @@
+{
+  "scenario": "noop:600",
+  "runtime": "electron-44.7.0",
+  "nodeModulesAbi": "149",
+  "runId": "2026-12-12T03-53-32-979Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T03-53-32-979Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 0,
+  "allowHwnds": null,
+  "noop": true,
+  "seconds": 600,
+  "idleMsBeforeStart": 25187,
+  "externalEvents": 0,
+  "inj": {
+    "requested": 0,
+    "accepted": 0,
+    "per": {},
+    "aborted": 0,
+    "reason": "no-inject",
+    "elapsedMs": 600000,
+    "hz": 0
+  },
+  "events": {
+    "captured": 0,
+    "stored": 0,
+    "bytes": 0,
+    "perType": {},
+    "perSecondMean": 0,
+    "perSecondPeak": 0,
+    "integrity": [],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": null,
+    "bytesPerEvent": 0
+  },
+  "mem": {
+    "samples": 598,
+    "cpuPercent": {
+      "mean": 0.2,
+      "p95": 1.59,
+      "peak": 21.82
+    },
+    "rss": {
+      "start": 44978176,
+      "end": 46587904,
+      "peak": 46587904,
+      "delta": 1609728
+    },
+    "heap": {
+      "start": 3230928,
+      "end": 3195340,
+      "peak": 3816944
+    },
+    "ext": {
+      "start": 2225173,
+      "end": 2225229,
+      "peak": 2225229,
+      "delta": 56
+    },
+    "postStop": {
+      "rss": 46587904
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 600.33,
+  "finishedAt": "2026-12-12T04:03:33.924Z"
+}

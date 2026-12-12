@@ -1,0 +1,112 @@
+{
+  "scenario": "synthetic:100:1800",
+  "runtime": "electron-44.7.0",
+  "nodeModulesAbi": "149",
+  "runId": "2026-12-12T03-23-20-737Z",
+  "tmp": "C:\\Users\\leo\\AppData\\Local\\Temp\\dsh-rpa-poc09-2026-12-12T03-23-20-737Z",
+  "uiohookPath": "D:\\MyProjectAI\\dsh-rpa\\poc\\poc-16\\node_modules\\uiohook-napi",
+  "hwnd": 0,
+  "allowHwnds": null,
+  "synthetic": true,
+  "syntheticNote": "合成事件直接调用采集处理器，不经过 OS Hook；不得与真实 Hook 采集性能等同",
+  "feedHz": 100,
+  "feedSeconds": 1800,
+  "fed": 180000,
+  "requestedFeed": 180000,
+  "achievedHz": 99.46,
+  "elapsedMs": 1809846.24,
+  "storedLines": 180000,
+  "bytes": 19196627,
+  "bytesPerFedEvent": 106.65,
+  "handlerUs": {
+    "n": 180000,
+    "mean": 50.22,
+    "p50": 41.5,
+    "p95": 95.8,
+    "p99": 122.1,
+    "max": 17349.8
+  },
+  "writeBacklogPeakBytes": 108,
+  "hookStarted": false,
+  "inj": {
+    "requested": 180000,
+    "accepted": 180000,
+    "per": {
+      "MOVE": 180000
+    },
+    "aborted": 0,
+    "reason": "none",
+    "elapsedMs": 1809846.24,
+    "hz": 99.46
+  },
+  "events": {
+    "captured": 180000,
+    "stored": 180000,
+    "bytes": 19196627,
+    "perType": {
+      "MOUSE_MOVE": 180000
+    },
+    "perSecondMean": 99.45,
+    "perSecondPeak": 100,
+    "integrity": [
+      {
+        "type": "MOUSE_MOVE",
+        "requested": 180000,
+        "captured": 180000,
+        "diff": 0,
+        "category": "ok"
+      }
+    ],
+    "pairing": {
+      "keyPairs": 0,
+      "keyUnmatchedDown": 0,
+      "keyUnmatchedUp": 0,
+      "mousePairs": 0,
+      "mouseUnmatchedDown": 0,
+      "mouseUnmatchedUp": 0
+    },
+    "order": {
+      "nonMonotonic": 0,
+      "orderChanged": 0,
+      "duplicateTimestamps": 0,
+      "duplicateSeqStable": 0
+    },
+    "skewMs": {
+      "p50": 0,
+      "p95": 0,
+      "max": 2
+    },
+    "bytesPerEvent": 106.65
+  },
+  "mem": {
+    "samples": 3621,
+    "cpuPercent": {
+      "mean": 99.35,
+      "p95": 103.2,
+      "peak": 121.6
+    },
+    "rss": {
+      "start": 40022016,
+      "end": 87285760,
+      "peak": 97763328,
+      "delta": 47263744
+    },
+    "heap": {
+      "start": 3067364,
+      "end": 31096676,
+      "peak": 35292064
+    },
+    "ext": {
+      "start": 2224065,
+      "end": 3204772,
+      "peak": 10678265,
+      "delta": 980707
+    },
+    "postStop": {
+      "rss": 87285760
+    }
+  },
+  "lateAfterStop": 0,
+  "captureSeconds": 1810.2,
+  "finishedAt": "2026-12-12T03:53:30.946Z"
+}
