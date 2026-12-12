@@ -12,6 +12,7 @@ const { createRequire } = require('node:module');
 
 const ROOT = __dirname;
 const INJECTOR = path.join(ROOT, 'inject.exe');
+const FGWATCH = path.join(ROOT, 'fgwatch.exe');
 const RUN_ID = new Date().toISOString().replace(/[:.]/g, '-');
 const TMP = path.join(os.tmpdir(), 'dsh-rpa-poc09-' + RUN_ID);
 const EVID = path.join(ROOT, 'evidence');
@@ -375,17 +376,24 @@ async function scenNoop(ctx, sec) {
 }
 
 async function scenPhaseB(ctx, sec) {
-  // Phase B：纯采集、零注入；硬超时自停，不依赖 Ctrl+C/Esc
+  // Phase B：纯采集、零注入；硬超时自停 + 前台窗口监视早停，不依赖 Ctrl+C/Esc
   const started = new Date().toISOString();
+  const fgFile = path.join(TMP, 'fgwatch-' + RUN_ID + '.txt');
   const cap = new Capture(ctx.uiohook, { storePath: path.join(TMP, `events-${ctx.name}.jsonl`) }).ready();
   await sleep(300);
+  const watch = spawn(FGWATCH, [String(ctx.hwnd), fgFile], { windowsHide: true });
   const mem = [memSample()]; const timer = setInterval(() => mem.push(memSample()), 1000);
-  await sleep(sec * 1000);
+  let stoppedBy = 'hard-timeout';
+  for (let i = 0; i < sec; i++) {
+    await sleep(1000);
+    if (fs.existsSync(fgFile) && fs.readFileSync(fgFile, 'utf8').trim()) { stoppedBy = 'foreground-changed'; break; }
+  }
+  try { watch.kill(); } catch { }
   clearInterval(timer); cap.stop(); mem.push(memSample());
   if (global.gc) { global.gc(); await sleep(200); mem.push(memSample()); }
   await cap.flush();
   return finalize(cap, { requested: 0, accepted: 0, per: {}, aborted: 0, reason: 'phase-b-capture-only', elapsedMs: sec * 1000, hz: 0 }, mem, {
-    phaseB: true, injection: 'none', startedAtIso: started, plannedSeconds: sec, hardStopSeconds: sec, stoppedBy: 'hard-timeout',
+    phaseB: true, injection: 'none', startedAtIso: started, plannedSeconds: sec, hardStopSeconds: sec, stoppedBy, fgWatchFile: fgFile, fgChange: stoppedBy === 'foreground-changed' ? fs.readFileSync(fgFile, 'utf8').trim() : null, elapsedSeconds: r2((hr() - cap.t0) / 1000),
   });
 }
 
